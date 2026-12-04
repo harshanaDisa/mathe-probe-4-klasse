@@ -40,7 +40,7 @@ struct ContentView: View {
         Group {
             switch model.screen {
             case .home:
-                HomeView()
+                RootTabView()
             case .training:
                 TrainingView()
             case .summary(let topic, let score, let total):

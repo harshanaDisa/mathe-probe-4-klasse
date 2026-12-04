@@ -49,7 +49,21 @@ final class AppModel: ObservableObject {
     private let store = ProgressStore()
 
     @Published var screen: Screen = .home
-    let sessionLength = 10
+    @Published var sessionLength: Int = 10
+
+    /// Topic where help is needed most: lowest share of correct answers
+    /// (tie: most attempts). Used by the quick-start button on the home tab.
+    func weakestTopic() -> Topic {
+        let stats = statsAll()
+        return Topic.allCases.min { a, b in
+            let sa = stats[a.id] ?? TopicStats()
+            let sb = stats[b.id] ?? TopicStats()
+            let ra = Double(sa.correct) / Double(max(1, sa.correct + sa.wrong))
+            let rb = Double(sb.correct) / Double(max(1, sb.correct + sb.wrong))
+            if ra != rb { return ra < rb }
+            return (sa.correct + sa.wrong) > (sb.correct + sb.wrong)
+        } ?? Topic.zahlDiktat
+    }
 
     // current training state
     @Published var tasks: [Task] = []
