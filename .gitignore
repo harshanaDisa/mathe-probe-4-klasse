@@ -9,4 +9,5 @@ captures/
 .cxxrelease.keystore
 *.keystore
 *.apk
-*.xcodeproj
+*.idsig
+ios/MatheprobeTrainer.xcodeproj/xcuserdata/
