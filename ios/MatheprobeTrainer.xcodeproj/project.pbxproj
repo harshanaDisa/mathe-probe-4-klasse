@@ -1,0 +1,365 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		002A76752ED8E3BB3CB9D9FD /* sachaufgaben.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 087D868E04C146E2C9962B89 /* sachaufgaben.mp4 */; };
+		0B883697B909946274397F44 /* AnswerChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = F603DCAAD201AE7CD4C95766 /* AnswerChecker.swift */; };
+		0CE5632008F5FDDD5308D768 /* TaskGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC55C7274C9E3844E2546AC7 /* TaskGenerator.swift */; };
+		1E5C1B0056BFF53B10B8BCB4 /* rechenstrich.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = F21BC2CBC15309C50B350C2C /* rechenstrich.mp4 */; };
+		7463C5CB91997F2A1D454532 /* TrainingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96CD969264C160AD7670A4E6 /* TrainingView.swift */; };
+		780B896786425FC06B14C7BA /* zahlendiktat.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 658AD86DA12FAD7E41BCD1DA /* zahlendiktat.mp4 */; };
+		960A296CC14F36DCD150D4CD /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = F789B0BD8AF51F0D9668266A /* Models.swift */; };
+		974A9130E7B5CB575B7D7F8F /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71DA2D5AC3397BD46C30D3BA /* AppModel.swift */; };
+		A47D378D3E8641D93F92124D /* MatheprobeTrainerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D3F212EFFA07065138D95C8 /* MatheprobeTrainerApp.swift */; };
+		B470FC63ABADDC34D052E0BD /* ProgressStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E020DF3EE9736561774E254D /* ProgressStore.swift */; };
+		C95C8758C1E37C54EE664598 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA5E2C0E3118CB84069DC19E /* HomeView.swift */; };
+		D058BA02B89B6742BE13DD9E /* zahlenstrahl.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = C29D81FE0ADC79F15A4D6C73 /* zahlenstrahl.mp4 */; };
+		EEDD70C5B29DDAA55B5F3E91 /* plaettchen.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 684C51CE980CCC67425D8E27 /* plaettchen.mp4 */; };
+		F3A15A7A43FA6B3E47E814A9 /* stellentafel.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = C2FDDD701A1CF0C1113D7ED5 /* stellentafel.mp4 */; };
+		FA338398B1B7CCF424500980 /* NumberToWords.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDB118389C524634101496CB /* NumberToWords.swift */; };
+		FD8343E5F68D994A9CAD61EA /* zahl_zerlegen.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 15470BD8D475548C77642910 /* zahl_zerlegen.mp4 */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		087D868E04C146E2C9962B89 /* sachaufgaben.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = sachaufgaben.mp4; sourceTree = "<group>"; };
+		15470BD8D475548C77642910 /* zahl_zerlegen.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = zahl_zerlegen.mp4; sourceTree = "<group>"; };
+		4642E71B09BFB5D1F4BE6085 /* MatheprobeTrainer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MatheprobeTrainer.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		658AD86DA12FAD7E41BCD1DA /* zahlendiktat.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = zahlendiktat.mp4; sourceTree = "<group>"; };
+		684C51CE980CCC67425D8E27 /* plaettchen.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = plaettchen.mp4; sourceTree = "<group>"; };
+		6D3F212EFFA07065138D95C8 /* MatheprobeTrainerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatheprobeTrainerApp.swift; sourceTree = "<group>"; };
+		71DA2D5AC3397BD46C30D3BA /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		96CD969264C160AD7670A4E6 /* TrainingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingView.swift; sourceTree = "<group>"; };
+		AA5E2C0E3118CB84069DC19E /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		C29D81FE0ADC79F15A4D6C73 /* zahlenstrahl.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = zahlenstrahl.mp4; sourceTree = "<group>"; };
+		C2FDDD701A1CF0C1113D7ED5 /* stellentafel.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = stellentafel.mp4; sourceTree = "<group>"; };
+		E020DF3EE9736561774E254D /* ProgressStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressStore.swift; sourceTree = "<group>"; };
+		EC55C7274C9E3844E2546AC7 /* TaskGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskGenerator.swift; sourceTree = "<group>"; };
+		EDB118389C524634101496CB /* NumberToWords.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NumberToWords.swift; sourceTree = "<group>"; };
+		F21BC2CBC15309C50B350C2C /* rechenstrich.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = rechenstrich.mp4; sourceTree = "<group>"; };
+		F603DCAAD201AE7CD4C95766 /* AnswerChecker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnswerChecker.swift; sourceTree = "<group>"; };
+		F789B0BD8AF51F0D9668266A /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		0D87F2B3DBE25A1E89303CCD /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				4642E71B09BFB5D1F4BE6085 /* MatheprobeTrainer.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		1CBA59BD72A26E1FBEC28A2A /* MatheprobeTrainer */ = {
+			isa = PBXGroup;
+			children = (
+				F603DCAAD201AE7CD4C95766 /* AnswerChecker.swift */,
+				71DA2D5AC3397BD46C30D3BA /* AppModel.swift */,
+				AA5E2C0E3118CB84069DC19E /* HomeView.swift */,
+				6D3F212EFFA07065138D95C8 /* MatheprobeTrainerApp.swift */,
+				F789B0BD8AF51F0D9668266A /* Models.swift */,
+				EDB118389C524634101496CB /* NumberToWords.swift */,
+				684C51CE980CCC67425D8E27 /* plaettchen.mp4 */,
+				E020DF3EE9736561774E254D /* ProgressStore.swift */,
+				F21BC2CBC15309C50B350C2C /* rechenstrich.mp4 */,
+				087D868E04C146E2C9962B89 /* sachaufgaben.mp4 */,
+				C2FDDD701A1CF0C1113D7ED5 /* stellentafel.mp4 */,
+				EC55C7274C9E3844E2546AC7 /* TaskGenerator.swift */,
+				96CD969264C160AD7670A4E6 /* TrainingView.swift */,
+				15470BD8D475548C77642910 /* zahl_zerlegen.mp4 */,
+				658AD86DA12FAD7E41BCD1DA /* zahlendiktat.mp4 */,
+				C29D81FE0ADC79F15A4D6C73 /* zahlenstrahl.mp4 */,
+			);
+			path = MatheprobeTrainer;
+			sourceTree = "<group>";
+		};
+		25787D0B87D82CE80E954589 = {
+			isa = PBXGroup;
+			children = (
+				1CBA59BD72A26E1FBEC28A2A /* MatheprobeTrainer */,
+				0D87F2B3DBE25A1E89303CCD /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		375A6661BECB78EDBAFFFE8F /* MatheprobeTrainer */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 38C6F846EAE9578FFDFEEEBC /* Build configuration list for PBXNativeTarget "MatheprobeTrainer" */;
+			buildPhases = (
+				5A954DE3A8864F4BF52EE0B2 /* Sources */,
+				8282347B72148D86452FA3CC /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MatheprobeTrainer;
+			packageProductDependencies = (
+			);
+			productName = MatheprobeTrainer;
+			productReference = 4642E71B09BFB5D1F4BE6085 /* MatheprobeTrainer.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		892F3DFC8C34B549B45B651F /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = 351978A531E344A51E55050F /* Build configuration list for PBXProject "MatheprobeTrainer" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 25787D0B87D82CE80E954589;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 0D87F2B3DBE25A1E89303CCD /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				375A6661BECB78EDBAFFFE8F /* MatheprobeTrainer */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		8282347B72148D86452FA3CC /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EEDD70C5B29DDAA55B5F3E91 /* plaettchen.mp4 in Resources */,
+				1E5C1B0056BFF53B10B8BCB4 /* rechenstrich.mp4 in Resources */,
+				002A76752ED8E3BB3CB9D9FD /* sachaufgaben.mp4 in Resources */,
+				F3A15A7A43FA6B3E47E814A9 /* stellentafel.mp4 in Resources */,
+				FD8343E5F68D994A9CAD61EA /* zahl_zerlegen.mp4 in Resources */,
+				780B896786425FC06B14C7BA /* zahlendiktat.mp4 in Resources */,
+				D058BA02B89B6742BE13DD9E /* zahlenstrahl.mp4 in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		5A954DE3A8864F4BF52EE0B2 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0B883697B909946274397F44 /* AnswerChecker.swift in Sources */,
+				974A9130E7B5CB575B7D7F8F /* AppModel.swift in Sources */,
+				C95C8758C1E37C54EE664598 /* HomeView.swift in Sources */,
+				A47D378D3E8641D93F92124D /* MatheprobeTrainerApp.swift in Sources */,
+				960A296CC14F36DCD150D4CD /* Models.swift in Sources */,
+				FA338398B1B7CCF424500980 /* NumberToWords.swift in Sources */,
+				B470FC63ABADDC34D052E0BD /* ProgressStore.swift in Sources */,
+				0CE5632008F5FDDD5308D768 /* TaskGenerator.swift in Sources */,
+				7463C5CB91997F2A1D454532 /* TrainingView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		6B1CD0E8896DBC0E1AB0D07E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = U38ZW5P9FK;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Matheprobe;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.chanuk.mathe.ios;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		860107A1C283880C067C77CD /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = U38ZW5P9FK;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Matheprobe;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.chanuk.mathe.ios;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		C6A9F53356695E50F8050AFF /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		D0D5474D1E787D1859A4AE6F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		351978A531E344A51E55050F /* Build configuration list for PBXProject "MatheprobeTrainer" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C6A9F53356695E50F8050AFF /* Debug */,
+				D0D5474D1E787D1859A4AE6F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		38C6F846EAE9578FFDFEEEBC /* Build configuration list for PBXNativeTarget "MatheprobeTrainer" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				860107A1C283880C067C77CD /* Debug */,
+				6B1CD0E8896DBC0E1AB0D07E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 892F3DFC8C34B549B45B651F /* Project object */;
+}
