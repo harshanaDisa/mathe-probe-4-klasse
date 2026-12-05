@@ -72,6 +72,11 @@ struct ProfilePickerView: View {
                         Button("Fertig") { dismiss() }
                     }
                 }
+                if !isLaunchPicker {
+                    ToolbarItem(placement: .primaryAction) {
+                        FeedbackAccessMenu()
+                    }
+                }
             }
         }
         .sheet(item: $editorTarget) { target in

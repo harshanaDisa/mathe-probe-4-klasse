@@ -28,6 +28,7 @@
 		8381DD3A9CEE787ACA870703 /* GitHubFeedbackReporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61815A0B0D7CF951DB6D030B /* GitHubFeedbackReporter.swift */; };
 		91D7C2111C71DF85DD62B814 /* VideosView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BB52109B572A5A211D74424 /* VideosView.swift */; };
 		93FEFEDB13730B5ED8B16BC5 /* ProgressExport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46976379E13C67CE161CF9CF /* ProgressExport.swift */; };
+		94224886E7F336C8AF5B5BC2 /* FeedbackAccessMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47BDC2254466CC08A94FBD7B /* FeedbackAccessMenu.swift */; };
 		960A296CC14F36DCD150D4CD /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = F789B0BD8AF51F0D9668266A /* Models.swift */; };
 		974A9130E7B5CB575B7D7F8F /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71DA2D5AC3397BD46C30D3BA /* AppModel.swift */; };
 		A0E12D65628F053E822F58BC /* KidKeypad.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C03266D6E9E8678535728AD /* KidKeypad.swift */; };
@@ -73,6 +74,7 @@
 		3AFFABAC69D0765691706B6D /* FeedbackModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackModels.swift; sourceTree = "<group>"; };
 		4642E71B09BFB5D1F4BE6085 /* MatheprobeTrainer.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = MatheprobeTrainer.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		46976379E13C67CE161CF9CF /* ProgressExport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressExport.swift; sourceTree = "<group>"; };
+		47BDC2254466CC08A94FBD7B /* FeedbackAccessMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackAccessMenu.swift; sourceTree = "<group>"; };
 		61815A0B0D7CF951DB6D030B /* GitHubFeedbackReporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitHubFeedbackReporter.swift; sourceTree = "<group>"; };
 		658AD86DA12FAD7E41BCD1DA /* zahlendiktat.mp4 */ = {isa = PBXFileReference; path = zahlendiktat.mp4; sourceTree = "<group>"; };
 		684C51CE980CCC67425D8E27 /* plaettchen.mp4 */ = {isa = PBXFileReference; path = plaettchen.mp4; sourceTree = "<group>"; };
@@ -121,6 +123,7 @@
 				71DA2D5AC3397BD46C30D3BA /* AppModel.swift */,
 				0286394AAECBE1B3C6979DFB /* Badges.swift */,
 				68FB0416CAAB12843CA88D6D /* Confetti.swift */,
+				47BDC2254466CC08A94FBD7B /* FeedbackAccessMenu.swift */,
 				ADF1E1C14A0768F364841A22 /* FeedbackCapture.swift */,
 				3AFFABAC69D0765691706B6D /* FeedbackModels.swift */,
 				22681FA9E00E4F08E0AF3C13 /* FeedbackSheet.swift */,
@@ -278,6 +281,7 @@
 				974A9130E7B5CB575B7D7F8F /* AppModel.swift in Sources */,
 				C7A7AC1B089961B8BC7A7724 /* Badges.swift in Sources */,
 				E8B8F422ACF5711BAB792A11 /* Confetti.swift in Sources */,
+				94224886E7F336C8AF5B5BC2 /* FeedbackAccessMenu.swift in Sources */,
 				3A642224F553252E773AAFBD /* FeedbackCapture.swift in Sources */,
 				AE24778327B06644CE853039 /* FeedbackModels.swift in Sources */,
 				752F110CCD4EEA8C99E9387C /* FeedbackSheet.swift in Sources */,
