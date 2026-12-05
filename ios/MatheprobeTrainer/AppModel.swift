@@ -67,6 +67,8 @@ final class AppModel: ObservableObject {
     private var store: ProgressStore
 
     @Published var screen: Screen = .home
+    /// Newest badge unlocked in the current session — shown as a toast.
+    @Published var latestBadge: KidBadge? = nil
     @Published var sessionLength: Int = 10
 
     // Multi-user state
@@ -283,6 +285,7 @@ final class AppModel: ObservableObject {
                                                   justFinishedRetryCleanly: justFinishedRetryCleanly)
         guard !newBadges.isEmpty else { return }
         activeProfile.unlockedBadges.append(contentsOf: newBadges)
+        latestBadge = newBadges.compactMap { BadgeCatalog.badge($0) }.first
         saveProfile(activeProfile)
     }
 

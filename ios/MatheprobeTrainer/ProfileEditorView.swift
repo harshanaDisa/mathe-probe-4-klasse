@@ -52,26 +52,26 @@ struct ProfileEditorView: View {
                 Section("Avatar") {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 56), spacing: 10)], spacing: 10) {
                         ForEach(AvatarChoices.all, id: \.self) { icon in
-                    Button {
-                            avatar = icon
-                        } label: {
-                            Text(icon)
-                                .font(.system(size: 34))
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 8)
-                                .background(
-                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                        .fill(avatar == icon
-                                              ? FavoriteColor.color(favoriteColorId).opacity(0.25)
-                                              : Color(.secondarySystemGroupedBackground))
-                                )
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                        .strokeBorder(avatar == icon ? FavoriteColor.color(favoriteColorId) : .clear,
-                                                      lineWidth: 2)
-                                )
-                        }
-                        .buttonStyle(BouncyStyle())
+                            Button {
+                                avatar = icon
+                            } label: {
+                                Text(icon)
+                                    .font(.system(size: 34))
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 8)
+                                    .background(
+                                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                            .fill(avatar == icon
+                                                  ? FavoriteColor.color(favoriteColorId).opacity(0.25)
+                                                  : Color(.secondarySystemGroupedBackground))
+                                    )
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                            .strokeBorder(avatar == icon ? FavoriteColor.color(favoriteColorId) : .clear,
+                                                          lineWidth: 2)
+                                    )
+                            }
+                            .buttonStyle(BouncyStyle())
                         }
                     }
                 }
