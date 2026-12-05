@@ -15,6 +15,7 @@
 		1FA7D084B267231C9FA86CAF /* ProfilePickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19D93B56621B0E1CFE24412F /* ProfilePickerView.swift */; };
 		2793381A26C21E94FA886E6F /* RootTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B35FE9C1FFF6F4D16432610 /* RootTabView.swift */; };
 		40FED0483B9129B834A34ABE /* ProfileEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A08AFF24D0F3F6DEF2F6C78 /* ProfileEditorView.swift */; };
+		5658C07F8A6AF570DD4EC0C6 /* RechenstrichTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DC2F37905446F3DA5115BA6 /* RechenstrichTests.swift */; };
 		6AEF330F668C008FA68CBD76 /* ProgressDashboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2814637317A84F2BA05963F /* ProgressDashboard.swift */; };
 		7463C5CB91997F2A1D454532 /* TrainingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96CD969264C160AD7670A4E6 /* TrainingView.swift */; };
 		773B02D392CEA9B12C40D4EE /* ProfileStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7A61605F87495BC94323199 /* ProfileStore.swift */; };
@@ -40,6 +41,16 @@
 		FD8343E5F68D994A9CAD61EA /* zahl_zerlegen.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 15470BD8D475548C77642910 /* zahl_zerlegen.mp4 */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		3052EF7027D63C6E864D0453 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 892F3DFC8C34B549B45B651F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 375A6661BECB78EDBAFFFE8F;
+			remoteInfo = MatheprobeTrainer;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		0286394AAECBE1B3C6979DFB /* Badges.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Badges.swift; sourceTree = "<group>"; };
 		087D868E04C146E2C9962B89 /* sachaufgaben.mp4 */ = {isa = PBXFileReference; path = sachaufgaben.mp4; sourceTree = "<group>"; };
@@ -47,6 +58,7 @@
 		15470BD8D475548C77642910 /* zahl_zerlegen.mp4 */ = {isa = PBXFileReference; path = zahl_zerlegen.mp4; sourceTree = "<group>"; };
 		19D93B56621B0E1CFE24412F /* ProfilePickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfilePickerView.swift; sourceTree = "<group>"; };
 		2D5994F9C76D9BCBC64AC762 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		359BFD2DBED79BE56316E9A6 /* MatheprobeTrainerTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MatheprobeTrainerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		4642E71B09BFB5D1F4BE6085 /* MatheprobeTrainer.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = MatheprobeTrainer.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		46976379E13C67CE161CF9CF /* ProgressExport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressExport.swift; sourceTree = "<group>"; };
 		658AD86DA12FAD7E41BCD1DA /* zahlendiktat.mp4 */ = {isa = PBXFileReference; path = zahlendiktat.mp4; sourceTree = "<group>"; };
@@ -55,6 +67,7 @@
 		6B35FE9C1FFF6F4D16432610 /* RootTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootTabView.swift; sourceTree = "<group>"; };
 		6B5400DFC2BA18A4CEBAC0D6 /* UserProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserProfile.swift; sourceTree = "<group>"; };
 		6D3F212EFFA07065138D95C8 /* MatheprobeTrainerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatheprobeTrainerApp.swift; sourceTree = "<group>"; };
+		6DC2F37905446F3DA5115BA6 /* RechenstrichTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RechenstrichTests.swift; sourceTree = "<group>"; };
 		6FC005F17B8D0AAF624F9737 /* SoundEffects.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoundEffects.swift; sourceTree = "<group>"; };
 		71DA2D5AC3397BD46C30D3BA /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		9505E1CFBB4AAD057E8416DE /* ParentGateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParentGateView.swift; sourceTree = "<group>"; };
@@ -80,6 +93,7 @@
 			isa = PBXGroup;
 			children = (
 				4642E71B09BFB5D1F4BE6085 /* MatheprobeTrainer.app */,
+				359BFD2DBED79BE56316E9A6 /* MatheprobeTrainerTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -126,8 +140,17 @@
 			isa = PBXGroup;
 			children = (
 				1CBA59BD72A26E1FBEC28A2A /* MatheprobeTrainer */,
+				8BF8E07F61B6B095726449A0 /* MatheprobeTrainerTests */,
 				0D87F2B3DBE25A1E89303CCD /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		8BF8E07F61B6B095726449A0 /* MatheprobeTrainerTests */ = {
+			isa = PBXGroup;
+			children = (
+				6DC2F37905446F3DA5115BA6 /* RechenstrichTests.swift */,
+			);
+			path = MatheprobeTrainerTests;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -150,6 +173,24 @@
 			productName = MatheprobeTrainer;
 			productReference = 4642E71B09BFB5D1F4BE6085 /* MatheprobeTrainer.app */;
 			productType = "com.apple.product-type.application";
+		};
+		584A37FF367E666026936764 /* MatheprobeTrainerTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B4648B234E69AE44C310775E /* Build configuration list for PBXNativeTarget "MatheprobeTrainerTests" */;
+			buildPhases = (
+				C367E95F605166C277F3D075 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				E8BF421E00C76B13BE2BFA5B /* PBXTargetDependency */,
+			);
+			name = MatheprobeTrainerTests;
+			packageProductDependencies = (
+			);
+			productName = MatheprobeTrainerTests;
+			productReference = 359BFD2DBED79BE56316E9A6 /* MatheprobeTrainerTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
 
@@ -181,6 +222,7 @@
 			projectRoot = "";
 			targets = (
 				375A6661BECB78EDBAFFFE8F /* MatheprobeTrainer */,
+				584A37FF367E666026936764 /* MatheprobeTrainerTests */,
 			);
 		};
 /* End PBXProject section */
@@ -234,7 +276,23 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C367E95F605166C277F3D075 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5658C07F8A6AF570DD4EC0C6 /* RechenstrichTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		E8BF421E00C76B13BE2BFA5B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 375A6661BECB78EDBAFFFE8F /* MatheprobeTrainer */;
+			targetProxy = 3052EF7027D63C6E864D0453 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		6B1CD0E8896DBC0E1AB0D07E /* Release */ = {
@@ -280,6 +338,23 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.chanuk.mathe.ios;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		9BA3A4476E9070A4B8E8DB6D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.chanuk.mathe.ios.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MatheprobeTrainer.app/MatheprobeTrainer";
 			};
 			name = Debug;
 		};
@@ -406,6 +481,23 @@
 			};
 			name = Release;
 		};
+		D2DC318E6B43A433666A7725 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.chanuk.mathe.ios.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MatheprobeTrainer.app/MatheprobeTrainer";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -423,6 +515,15 @@
 			buildConfigurations = (
 				860107A1C283880C067C77CD /* Debug */,
 				6B1CD0E8896DBC0E1AB0D07E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		B4648B234E69AE44C310775E /* Build configuration list for PBXNativeTarget "MatheprobeTrainerTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9BA3A4476E9070A4B8E8DB6D /* Debug */,
+				D2DC318E6B43A433666A7725 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
