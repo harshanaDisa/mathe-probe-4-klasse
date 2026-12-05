@@ -106,7 +106,8 @@ final class FeedbackReporterTests: XCTestCase {
                 XCTAssertEqual(request.value(forHTTPHeaderField: "Content-Type"), "application/pdf")
                 return (201, Data(#"{"browser_download_url":"https://github.com/private-owner/private-repo/releases/download/feedback-attachments/file.pdf"}"#.utf8))
             case ("POST", "/repos/private-owner/private-repo/issues"):
-                let payload = try? JSONSerialization.jsonObject(with: request.httpBody ?? Data()) as? [String: String]
+                let bodyData = Self.readBody(from: request)
+                let payload = try? JSONSerialization.jsonObject(with: bodyData) as? [String: String]
                 createdIssueTitle = payload?["title"]
                 createdIssueBody = payload?["body"]
                 return (201, Data(#"{"html_url":"https://github.com/private-owner/private-repo/issues/12"}"#.utf8))
@@ -205,6 +206,25 @@ final class FeedbackReporterTests: XCTestCase {
             progress: { _ in }
         )
         XCTAssertTrue(createdIssue)
+    }
+
+    private static func readBody(from request: URLRequest) -> Data {
+        if let body = request.httpBody {
+            return body
+        }
+        guard let stream = request.httpBodyStream else {
+            return Data()
+        }
+        stream.open()
+        defer { stream.close() }
+        var data = Data()
+        var buffer = [UInt8](repeating: 0, count: 4096)
+        while stream.hasBytesAvailable {
+            let count = stream.read(&buffer, maxLength: buffer.count)
+            if count <= 0 { break }
+            data.append(buffer, count: count)
+        }
+        return data
     }
 }
 
