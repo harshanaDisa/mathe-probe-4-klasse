@@ -43,8 +43,11 @@ struct ProfilePickerView: View {
     var isLaunchPicker: Bool = false
 
     @Environment(\.dismiss) private var dismiss
-    @State private var showEditor = false
-    @State private var editingProfile: UserProfile?
+    /// Identifiable editor target: `profile == nil` means "create a new child".
+    /// Using `.sheet(item:)` guarantees the sheet always has content
+    /// (an `if let` inside `.sheet(isPresented:)` showed an empty sheet
+    /// when adding a new profile).
+    @State private var editorTarget: EditorTarget?
 
     private var columns: [GridItem] {
         [GridItem(.adaptive(minimum: 140), spacing: 14)]
@@ -71,11 +74,15 @@ struct ProfilePickerView: View {
                 }
             }
         }
-        .sheet(isPresented: $showEditor) {
-            if let profile = editingProfile {
-                ProfileEditorView(profile: profile)
-            }
+        .sheet(item: $editorTarget) { target in
+            ProfileEditorView(profile: target.profile)
         }
+    }
+
+    /// Wraps the optional profile so SwiftUI can drive `.sheet(item:)`.
+    private struct EditorTarget: Identifiable {
+        let id = UUID()
+        let profile: UserProfile?
     }
 
     private func profileCard(_ profile: UserProfile) -> some View {
@@ -108,8 +115,7 @@ struct ProfilePickerView: View {
         .buttonStyle(BouncyStyle())
         .contextMenu {
             Button {
-                editingProfile = profile
-                showEditor = true
+                editorTarget = EditorTarget(profile: profile)
             } label: {
                 Label("Bearbeiten", systemImage: "pencil")
             }
@@ -118,8 +124,7 @@ struct ProfilePickerView: View {
 
     private var newProfileTile: some View {
         Button {
-            editingProfile = nil
-            showEditor = true
+            editorTarget = EditorTarget(profile: nil)
         } label: {
             VStack(spacing: 8) {
                 Image(systemName: "plus.circle.fill")

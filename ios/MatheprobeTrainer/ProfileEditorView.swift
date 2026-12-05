@@ -28,7 +28,9 @@ struct ProfileEditorView: View {
         _name = State(initialValue: profile?.name ?? "")
         _avatar = State(initialValue: profile?.avatar ?? AvatarChoices.all.first!)
         _favoriteColorId = State(initialValue: profile?.favoriteColorId ?? "cobalt")
-        _hasExamDate = State(initialValue: profile?.examDate != nil)
+        // New children default to the family exam date (matches UserProfile.init);
+        // editing keeps whatever the profile already has.
+        _hasExamDate = State(initialValue: profile == nil || profile?.examDate != nil)
         _examDate = State(initialValue: profile?.examDate ?? KidPalette.examDate)
         _dailyGoal = State(initialValue: profile?.dailyGoalTasks ?? 10)
         _soundEnabled = State(initialValue: profile?.soundEnabled ?? true)

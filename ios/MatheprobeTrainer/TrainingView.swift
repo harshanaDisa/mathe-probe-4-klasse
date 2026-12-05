@@ -317,10 +317,15 @@ private struct AnswerBoxes: View {
             if selectedSlot == i { return (theme.fill, 3) }
             return (Color.primary.opacity(KidThemeConfig.highContrast ? 0.4 : 0.18), KidThemeConfig.outlineWidth)
         }
-        let raw = answer(i)
-        let expected = i < task.expected.count ? task.expected[i] : ""
-        let normalized = AnswerChecker.normalize(raw)
-        let ok = !normalized.isEmpty && normalized == expected
+        let ok: Bool
+        if let results = model.feedback?.slotResults, i < results.count {
+            ok = results[i]
+        } else {
+            let raw = answer(i)
+            let expected = i < task.expected.count ? task.expected[i] : ""
+            let normalized = AnswerChecker.normalize(raw)
+            ok = !normalized.isEmpty && normalized == expected
+        }
         return ok ? (TopicThemes.success.fill, 3) : (TopicThemes.retry.fill, 3)
     }
 

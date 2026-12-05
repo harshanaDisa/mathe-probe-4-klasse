@@ -56,6 +56,7 @@ enum Screen: Equatable {
 /// Feedback shown after checking an answer.
 struct Feedback {
     let correct: Bool
+    let slotResults: [Bool]
     let solution: [String]
     let hint: String?
 }
@@ -188,7 +189,7 @@ final class AppModel: ObservableObject {
             SoundEffects.shared.incorrect(soundEnabled: profile.soundEnabled,
                                          hapticsEnabled: profile.hapticsEnabled)
         }
-        feedback = Feedback(correct: result.correct, solution: result.solution, hint: task.hint)
+        feedback = Feedback(correct: result.correct, slotResults: result.slotResults, solution: result.solution, hint: task.hint)
         checked = true
     }
 

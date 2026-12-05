@@ -10,24 +10,25 @@ final class SoundEffects {
 
     private let engine = AVAudioEngine()
     private let player = AVAudioPlayerNode()
+    private let toneFormat = AVAudioFormat(standardFormatWithSampleRate: 44_100.0, channels: 1)
     private var engineConfigured = false
 
     private init() {}
 
     private func configureEngineIfNeeded() {
-        guard !engineConfigured else { return }
+        guard !engineConfigured, let format = toneFormat else { return }
         engine.attach(player)
-        engine.connect(player, to: engine.mainMixerNode, format: nil)
+        engine.connect(player, to: engine.mainMixerNode, format: format)
         engineConfigured = true
     }
 
     /// Play a short synthesized chime made of the given frequencies (Hz).
     /// Envelope: 10ms attack, exponential decay.
     func playTone(frequencies: [Double], duration: Double, amplitude: Float = 0.22) {
-        guard !frequencies.isEmpty else { return }
-        let sampleRate = 44_100.0
+        guard !frequencies.isEmpty, let format = toneFormat else { return }
+        let sampleRate = format.sampleRate
         let frameCount = AVAudioFrameCount(sampleRate * duration)
-        guard let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1),
+        guard frameCount > 0,
               let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frameCount) else { return }
         buffer.frameLength = frameCount
         guard let data = buffer.floatChannelData?[0] else { return }
@@ -42,13 +43,26 @@ final class SoundEffects {
             data[i] = Float(sample * env) * amplitude
         }
 
+        let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.ambient, options: [.mixWithOthers])
+        try? session.setActive(true)
+
         configureEngineIfNeeded()
-        player.stop()
+        if !engine.isRunning {
+            do {
+                try engine.start()
+            } catch {
+                return
+            }
+        }
+        guard engine.isRunning,
+              player.outputFormat(forBus: 0).channelCount == format.channelCount else { return }
+
+        if player.isPlaying {
+            player.stop()
+        }
         player.scheduleBuffer(buffer, at: nil, options: .interrupts)
         player.play()
-        if !engine.isRunning {
-            try? engine.start()
-        }
     }
 
     // MARK: - Kid-facing cues
