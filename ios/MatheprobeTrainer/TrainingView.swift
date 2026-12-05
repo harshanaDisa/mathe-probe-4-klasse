@@ -186,21 +186,26 @@ private struct AnswerBoxes: View {
 }
 
 struct SummaryView: View {
-    let topic: Topic
+    let topic: Topic?
     let score: Int
     let total: Int
 
     @EnvironmentObject var model: AppModel
 
     private var celebration: Bool { score >= total / 2 && total > 0 }
-    private var accent: Color { KidPalette.color(for: topic) }
+    private var accent: Color {
+        topic.map { KidPalette.color(for: $0) } ?? KidPalette.sunny
+    }
+    private var titleText: String {
+        topic?.title ?? "Matheprobe-Mix"
+    }
 
     var body: some View {
         ZStack {
             VStack(spacing: 16) {
                 Text(score == total ? "🏆" : (score >= total / 2 ? "🎉" : "💪"))
                     .font(.system(size: 72))
-                Text("\(topic.title) — Auswertung")
+                Text("\(titleText) — Auswertung")
                     .font(.title2.bold())
                 Text("Punkte: \(score) / \(total)")
                     .font(.title.bold())

@@ -67,7 +67,7 @@ struct HomeView: View {
             Label("Schnellstart", systemImage: "bolt.fill")
                 .font(.headline)
                 .foregroundStyle(KidPalette.sunny)
-            Text("Übe am besten:\(topic.emoji) \(topic.title)")
+            Text("Übe am besten: \(topic.emoji) \(topic.title)")
                 .font(.title3.bold())
             Text(topic.desc)
                 .font(.subheadline)

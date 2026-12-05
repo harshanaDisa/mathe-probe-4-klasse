@@ -26,14 +26,31 @@ enum VideoCatalog {
         ExplainerVideo(id: "sachaufgaben", title: "Sachaufgaben",
                        desc: "Erst die Frage unterstreichen, dann addieren oder subtrahieren.")
     ]
+
+    /// The explainer video matching a topic, if bundled.
+    static func video(for topic: Topic) -> ExplainerVideo? {
+        let candidates: [Topic: String] = [
+            .zahlDiktat: "zahlendiktat",
+            .zerlegen: "zahl_zerlegen",
+            .stellentafel: "stellentafel",
+            .zahlenstrahl: "zahlenstrahl",
+            .rechenstrich: "rechenstrich",
+            .plaettchen: "plaettchen",
+            .sachaufgaben: "sachaufgaben"
+        ]
+        guard let id = candidates[topic] else { return nil }
+        return all.first { $0.id == id }
+    }
 }
 
-/// UI states of the app.
+/// UI states of the app. `training`/`summary` carry an optional topic
+/// (nil for mixed exam-simulation or mistake-retry sessions).
 enum Screen: Equatable {
     case home
-    case training(Topic)
-    case summary(Topic, score: Int, total: Int)
+    case training(Topic?)
+    case summary(Topic?, score: Int, total: Int)
     case video(ExplainerVideo)
+    case profilePicker
 }
 
 /// Feedback shown after checking an answer.
@@ -46,10 +63,27 @@ struct Feedback {
 final class AppModel: ObservableObject {
 
     private let generator = TaskGenerator()
-    private let store = ProgressStore()
+    let profileStore = ProfileStore.shared
+    private var store: ProgressStore
 
     @Published var screen: Screen = .home
     @Published var sessionLength: Int = 10
+
+    // Multi-user state
+    @Published var profiles: [UserProfile] = []
+    @Published var activeProfile: UserProfile
+
+    init() {
+        profileStore.migrateIfNeeded()
+        profiles = profileStore.profiles
+        let initial = profileStore.activeProfile ?? UserProfile(name: "Chanuk")
+        activeProfile = initial
+        store = ProgressStore(profileId: initial.id)
+        KidThemeConfig.highContrast = activeProfile.highContrast
+        if profiles.count >= 2 && profileStore.showLaunchPicker {
+            screen = .profilePicker
+        }
+    }
 
     /// Topic where help is needed most: lowest share of correct answers
     /// (tie: most attempts). Used by the quick-start button on the home tab.
@@ -73,6 +107,10 @@ final class AppModel: ObservableObject {
     @Published var score: Int = 0
     private var streak = 0
     @Published var checked: Bool = false
+    /// Tasks answered wrongly in the current session — powers "Fehler nochmal üben".
+    @Published var missedTasks: [Task] = []
+    /// True while a mistake-retry session runs (awards Fehler-Bezwinger when clean).
+    @Published var isRetrySession: Bool = false
 
     // stats for home screen
     @Published var statsVersion: Int = 0
@@ -83,14 +121,43 @@ final class AppModel: ObservableObject {
         tasks.indices.contains(taskIndex) ? tasks[taskIndex] : nil
     }
 
+    // MARK: Sessions
+
     func startTopic(_ topic: Topic) {
+        isRetrySession = false
         tasks = generator.generateSession(topic: topic, count: sessionLength)
+        beginSession(topic: topic)
+    }
+
+    /// Exam simulation: 2 tasks from each of the 7 topics, shuffled (14 total).
+    func startMix() {
+        isRetrySession = false
+        var mixed: [Task] = []
+        for topic in Topic.allCases {
+            mixed += generator.generateSession(topic: topic, count: 2)
+        }
+        mixed.shuffle()
+        tasks = mixed
+        beginSession(topic: nil)
+    }
+
+    /// Mini-session with only the tasks missed in the last run.
+    func retryMistakes() {
+        guard !missedTasks.isEmpty else { return }
+        isRetrySession = true
+        tasks = missedTasks
+        beginSession(topic: nil)
+    }
+
+    private func beginSession(topic: Topic?) {
         taskIndex = 0
         score = 0
         streak = 0
         feedback = nil
         checked = false
+        missedTasks = []
         answers = Array(repeating: "", count: tasks.first?.slotCount ?? 1)
+        rollDayIfNeeded()
         screen = .training(topic)
     }
 
@@ -104,10 +171,13 @@ final class AppModel: ObservableObject {
         if result.correct {
             score += 1
             streak += 1
+            addStar(1)
         } else {
             streak = 0
+            missedTasks.append(task)
         }
         store.record(topic: task.topic, correct: result.correct, streak: streak)
+        bumpTasksToday()
         feedback = Feedback(correct: result.correct, solution: result.solution, hint: task.hint)
         checked = true
     }
@@ -117,15 +187,35 @@ final class AppModel: ObservableObject {
         checked = false
         let nextIndex = taskIndex + 1
         if nextIndex >= tasks.count {
-            if case .training(let topic) = screen {
-                store.recordSession(topic: topic, perfect: score >= tasks.count)
-                screen = .summary(topic, score: score, total: tasks.count)
-            }
-            statsVersion += 1
+            finishSession()
         } else {
             taskIndex = nextIndex
             answers = Array(repeating: "", count: currentTask?.slotCount ?? 1)
         }
+    }
+
+    private func finishSession() {
+        let perfect = !tasks.isEmpty && score >= tasks.count
+        // Session bonus stars: +3 to finish, +5 extra for a perfect round.
+        addStar(3)
+        if perfect { addStar(5) }
+
+        // Session counters are recorded per topic for single-topic sessions.
+        if case .training(let topic) = screen, let topic = topic {
+            store.recordSession(topic: topic, perfect: perfect)
+        }
+
+        let cleanRetry = isRetrySession && perfect && !tasks.isEmpty
+        evaluateBadges(justFinishedRetryCleanly: cleanRetry)
+        saveProfile(activeProfile)
+        statsVersion += 1
+        screen = .summary(currentSessionTopic, score: score, total: tasks.count)
+    }
+
+    /// Topic of the session that just ended (nil for mix/retry sessions).
+    private var currentSessionTopic: Topic? {
+        if case .training(let topic) = screen { return topic }
+        return nil
     }
 
     func showVideo(_ video: ExplainerVideo) {
@@ -138,11 +228,98 @@ final class AppModel: ObservableObject {
     }
 
     func retryTopic() {
-        if case .summary(let topic, _, _) = screen { startTopic(topic) }
+        if case .summary(let topic, _, _) = screen, let topic = topic {
+            startTopic(topic)
+        } else if isRetrySession {
+            retryMistakes()
+        } else {
+            startMix()
+        }
     }
 
     func resetStats() {
         store.reset()
         statsVersion += 1
+    }
+
+    // MARK: Stars, streak, daily goal
+
+    private func addStar(_ count: Int) {
+        activeProfile.stars += count
+        saveProfile(activeProfile)
+    }
+
+    /// Calendar-day rollover: reset the daily counter, extend or reset the streak.
+    func rollDayIfNeeded(reference: Date = Date()) {
+        let today = UserProfile.dayString(reference)
+        guard activeProfile.lastPracticeDay != today else { return }
+        let yesterday = UserProfile.dayString(reference.addingTimeInterval(-86_400))
+        if activeProfile.lastPracticeDay == yesterday {
+            activeProfile.dailyStreak += 1
+        } else {
+            activeProfile.dailyStreak = 1
+        }
+        activeProfile.lastPracticeDay = today
+        activeProfile.tasksToday = 0
+        saveProfile(activeProfile)
+    }
+
+    private func bumpTasksToday() {
+        activeProfile.tasksToday += 1
+        saveProfile(activeProfile)
+    }
+
+    func evaluateBadges(justFinishedRetryCleanly: Bool = false) {
+        let newBadges = BadgeEngine.newlyUnlocked(stats: statsAll(),
+                                                  profile: activeProfile,
+                                                  justFinishedRetryCleanly: justFinishedRetryCleanly)
+        guard !newBadges.isEmpty else { return }
+        activeProfile.unlockedBadges.append(contentsOf: newBadges)
+        saveProfile(activeProfile)
+    }
+
+    // MARK: Profile management
+
+    func switchProfile(_ profile: UserProfile) {
+        profileStore.setActiveProfile(profile.id)
+        profiles = profileStore.profiles
+        activeProfile = profile
+        store = ProgressStore(profileId: profile.id)
+        KidThemeConfig.highContrast = profile.highContrast
+        profileStore.setShowLaunchPicker(false)
+        screen = .home
+        statsVersion += 1
+    }
+
+    func addProfile(_ profile: UserProfile) {
+        profileStore.upsertProfile(profile)
+        profiles = profileStore.profiles
+        switchProfile(profile)
+    }
+
+    func updateProfile(_ profile: UserProfile) {
+        profileStore.upsertProfile(profile)
+        profiles = profileStore.profiles
+        if profile.id == activeProfile.id {
+            activeProfile = profile
+            KidThemeConfig.highContrast = profile.highContrast
+            statsVersion += 1
+        }
+    }
+
+    func deleteProfile(_ id: UUID) {
+        profileStore.deleteProfile(id)
+        profiles = profileStore.profiles
+        if let next = profileStore.activeProfile {
+            switchProfile(next)
+        } else {
+            // Last profile deleted: recreate a fresh default so the app keeps working.
+            let fresh = UserProfile(name: "Chanuk")
+            addProfile(fresh)
+        }
+    }
+
+    private func saveProfile(_ profile: UserProfile) {
+        profileStore.upsertProfile(profile)
     }
 }

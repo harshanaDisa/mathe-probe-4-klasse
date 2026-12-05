@@ -26,8 +26,8 @@ struct MyProgressView: View {
                 }
                 .padding(16)
             }
+            .navigationTitle("Fortschritt")
         }
-        .navigationTitle("Fortschritt")
     }
 
     private var sessionsText: String {

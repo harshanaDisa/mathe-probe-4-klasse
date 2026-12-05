@@ -4,6 +4,7 @@ import AVKit
 struct VideoView: View {
     @EnvironmentObject var model: AppModel
     let video: ExplainerVideo
+    @State private var player: AVPlayer?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -16,9 +17,15 @@ struct VideoView: View {
             Text(video.desc).font(.caption).foregroundStyle(.secondary)
 
             if let url = Bundle.main.url(forResource: video.id, withExtension: "mp4") {
-                VideoPlayer(player: AVPlayer(url: url))
+                VideoPlayer(player: player ?? AVPlayer(url: url))
                     .aspectRatio(16.0 / 9.0, contentMode: .fit)
                     .clipShape(RoundedRectangle(cornerRadius: 14))
+                    .onAppear {
+                        if player == nil { player = AVPlayer(url: url) }
+                    }
+                    .onDisappear {
+                        player?.pause()
+                    }
             } else {
                 RoundedRectangle(cornerRadius: 14)
                     .fill(Color(.secondarySystemBackground))
@@ -47,6 +54,8 @@ struct ContentView: View {
                 SummaryView(topic: topic, score: score, total: total)
             case .video(let video):
                 VideoView(video: video)
+            case .profilePicker:
+                ProfilePickerView(isLaunchPicker: true)
             }
         }
         .animation(.default, value: model.screen == .home)

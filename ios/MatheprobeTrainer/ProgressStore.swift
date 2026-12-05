@@ -1,21 +1,23 @@
 import Foundation
 
-/// Persists per-topic training stats as JSON in UserDefaults.
+/// Persists per-topic training stats as JSON, scoped to one child profile
+/// (UserDefaults key `v2_stats_<uuid>`). Delegates storage to ProfileStore.
 final class ProgressStore {
 
-    private let key = "stats"
+    private let profileId: UUID
+    private let store: ProfileStore
+
+    init(profileId: UUID, store: ProfileStore = .shared) {
+        self.profileId = profileId
+        self.store = store
+    }
 
     private func load() -> [String: TopicStats] {
-        guard let data = UserDefaults.standard.data(forKey: key),
-              let obj = try? JSONDecoder().decode([String: TopicStats].self, from: data)
-        else { return [:] }
-        return obj
+        store.stats(for: profileId)
     }
 
     private func save(_ obj: [String: TopicStats]) {
-        if let data = try? JSONEncoder().encode(obj) {
-            UserDefaults.standard.set(data, forKey: key)
-        }
+        store.saveStats(obj, for: profileId)
     }
 
     func stats(_ topic: Topic) -> TopicStats {
@@ -50,6 +52,6 @@ final class ProgressStore {
     }
 
     func reset() {
-        UserDefaults.standard.removeObject(forKey: key)
+        store.resetStats(for: profileId)
     }
 }

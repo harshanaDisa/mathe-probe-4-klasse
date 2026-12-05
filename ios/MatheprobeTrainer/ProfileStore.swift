@@ -1,0 +1,125 @@
+import Foundation
+
+/// Stores child profiles, the active profile, and per-profile stats.
+/// UserDefaults keys:
+///   v2_profiles             → JSON [UserProfile]
+///   v2_active_profile_id    → UUID string
+///   v2_show_launch_picker   → Bool
+///   v2_stats_<uuid>         → JSON [String: TopicStats]
+/// Legacy "stats" key is preserved read-only after migration.
+final class ProfileStore {
+
+    static let shared = ProfileStore()
+
+    private let defaults: UserDefaults
+    private let profilesKey = "v2_profiles"
+    private let activeKey = "v2_active_profile_id"
+    private let launchPickerKey = "v2_show_launch_picker"
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+    }
+
+    // MARK: Profiles
+
+    var profiles: [UserProfile] {
+        guard let data = defaults.data(forKey: profilesKey),
+              let list = try? JSONDecoder().decode([UserProfile].self, from: data)
+        else { return [] }
+        return list
+    }
+
+    func saveProfiles(_ list: [UserProfile]) {
+        if let data = try? JSONEncoder().encode(list) {
+            defaults.set(data, forKey: profilesKey)
+        }
+    }
+
+    var activeProfileId: UUID? {
+        guard let s = defaults.string(forKey: activeKey) else { return nil }
+        return UUID(uuidString: s)
+    }
+
+    func setActiveProfile(_ id: UUID) {
+        defaults.set(id.uuidString, forKey: activeKey)
+    }
+
+    var showLaunchPicker: Bool {
+        defaults.bool(forKey: launchPickerKey)
+    }
+
+    func setShowLaunchPicker(_ show: Bool) {
+        defaults.set(show, forKey: launchPickerKey)
+    }
+
+    var activeProfile: UserProfile? {
+        if let id = activeProfileId {
+            return profiles.first { $0.id == id }
+        }
+        return profiles.first
+    }
+
+    func upsertProfile(_ profile: UserProfile) {
+        var list = profiles
+        if let idx = list.firstIndex(where: { $0.id == profile.id }) {
+            list[idx] = profile
+        } else {
+            list.append(profile)
+        }
+        saveProfiles(list)
+    }
+
+    func deleteProfile(_ id: UUID) {
+        var list = profiles
+        list.removeAll { $0.id == id }
+        saveProfiles(list)
+        defaults.removeObject(forKey: "v2_stats_\(id.uuidString)")
+        if activeProfileId == id {
+            defaults.removeObject(forKey: activeKey)
+        }
+    }
+
+    // MARK: Stats scoped per profile
+
+    func statsKey(for profileId: UUID) -> String { "v2_stats_\(profileId.uuidString)" }
+
+    func stats(for profileId: UUID) -> [String: TopicStats] {
+        guard let data = defaults.data(forKey: statsKey(for: profileId)),
+              let obj = try? JSONDecoder().decode([String: TopicStats].self, from: data)
+        else { return [:] }
+        return obj
+    }
+
+    func saveStats(_ obj: [String: TopicStats], for profileId: UUID) {
+        if let data = try? JSONEncoder().encode(obj) {
+            defaults.set(data, forKey: statsKey(for: profileId))
+        }
+    }
+
+    func resetStats(for profileId: UUID) {
+        defaults.removeObject(forKey: statsKey(for: profileId))
+    }
+
+    // MARK: Migration from v1.1 (zero data loss)
+
+    /// One-time migration: create a default profile, copy legacy "stats"
+    /// into its per-profile key, and backfill stars from the correct count.
+    /// The legacy "stats" key is left untouched as a read-only fallback.
+    @discardableResult
+    func migrateIfNeeded() -> Bool {
+        guard defaults.data(forKey: profilesKey) == nil else { return false }
+
+        var profile = UserProfile(name: "Chanuk", avatar: "🦊", favoriteColorId: "cobalt")
+
+        if let legacy = defaults.data(forKey: "stats"),
+           let obj = try? JSONDecoder().decode([String: TopicStats].self, from: legacy) {
+            saveStats(obj, for: profile.id)
+            profile.stars = obj.values.reduce(0) { $0 + $1.correct }
+        }
+
+        saveProfiles([profile])
+        setActiveProfile(profile.id)
+        setShowLaunchPicker(false)
+        return true
+    }
+}

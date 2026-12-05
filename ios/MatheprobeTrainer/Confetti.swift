@@ -14,17 +14,25 @@ struct ConfettiView: View {
         let color: Color
     }
 
-    private let pieces: [Piece] = {
+    private let pieces: [Piece]
+
+    init(count: Int = 60, fallSeconds: Double = 2.5) {
+        self.count = count
+        self.fallSeconds = fallSeconds
+        self.pieces = ConfettiView.makePieces(count: count)
+    }
+
+    private static func makePieces(count: Int) -> [Piece] {
         let palette = [KidPalette.mint, KidPalette.coral, KidPalette.sunny,
                        KidPalette.sky, KidPalette.grape, KidPalette.bubblegum]
-        return (0..<60).map { _ in
+        return (0..<count).map { _ in
             Piece(x: CGFloat.random(in: 0...1),
                   phase: Double.random(in: 0...1),
                   size: CGFloat.random(in: 6...12),
                   spin: Double.random(in: 180...540),
                   color: palette.randomElement()!)
         }
-    }()
+    }
 
     var body: some View {
         TimelineView(.animation) { timeline in
