@@ -76,6 +76,7 @@ final class ProfileStore {
         saveProfiles(list)
         defaults.removeObject(forKey: "v2_stats_\(id.uuidString)")
         defaults.removeObject(forKey: "v2_tasktimes_\(id.uuidString)")
+        defaults.removeObject(forKey: "v2_runner_highscore_\(id.uuidString)")
         if activeProfileId == id {
             defaults.removeObject(forKey: activeKey)
         }
@@ -100,6 +101,19 @@ final class ProfileStore {
 
     func resetStats(for profileId: UUID) {
         defaults.removeObject(forKey: statsKey(for: profileId))
+        defaults.removeObject(forKey: runnerHighScoreKey(for: profileId))
+    }
+
+    // MARK: Math Runner high score scoped per profile
+
+    func runnerHighScoreKey(for profileId: UUID) -> String { "v2_runner_highscore_\(profileId.uuidString)" }
+
+    func runnerHighScore(for profileId: UUID) -> Int {
+        defaults.integer(forKey: runnerHighScoreKey(for: profileId))
+    }
+
+    func saveRunnerHighScore(_ score: Int, for profileId: UUID) {
+        defaults.set(score, forKey: runnerHighScoreKey(for: profileId))
     }
 
     // MARK: Task times scoped per profile

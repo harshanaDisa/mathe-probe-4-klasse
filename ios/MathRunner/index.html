@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Mathe-Runner</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    background: #5cc8ff;
+    font-family: -apple-system, "SF Pro Rounded", "Arial Rounded MT Bold", system-ui, sans-serif;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  canvas { display: block; position: fixed; inset: 0; }
+
+  /* ---------- HUD ---------- */
+  #hud {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    padding: calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 10px) 0 calc(env(safe-area-inset-left) + 10px);
+    pointer-events: none;
+    z-index: 5;
+  }
+  .hudCard {
+    background: rgba(10, 16, 50, 0.85);
+    border: 2px solid #35e0ff;
+    border-radius: 14px;
+    color: #fff;
+    padding: 7px 12px;
+    max-width: 62%;
+  }
+  #topicLine { font-size: 13px; font-weight: 700; opacity: 0.92; }
+  #promptText { font-size: 17px; font-weight: 800; line-height: 1.25; margin-top: 2px; }
+  #optionsLine { font-size: 13px; font-weight: 700; opacity: 0.95; margin-top: 4px; line-height: 1.3; }
+  #rightCard { text-align: right; white-space: nowrap; }
+  #hearts { font-size: 18px; letter-spacing: 2px; }
+  #scoreRow { font-size: 15px; font-weight: 800; margin-top: 3px; }
+  #comboBox { font-size: 13px; font-weight: 700; color: #ffcf33; }
+  #starRow { font-size: 13px; font-weight: 700; color: #ffd6a5; }
+
+  body.hc .hudCard { background: #000; border: 3px solid #ffea00; }
+  body.hc #comboBox { color: #ffea00; }
+
+  /* ---------- Feedback card ---------- */
+  #feedbackCard {
+    position: fixed;
+    left: 50%;
+    top: 26%;
+    transform: translateX(-50%);
+    z-index: 6;
+    background: rgba(10, 16, 50, 0.92);
+    border-radius: 18px;
+    border: 3px solid #35e065;
+    color: #fff;
+    padding: 14px 20px;
+    font-size: 17px;
+    font-weight: 800;
+    text-align: center;
+    max-width: 82%;
+    display: none;
+    pointer-events: none;
+  }
+  #feedbackCard.show { display: block; }
+  #feedbackCard.bad { border-color: #ff8a5c; }
+  #feedbackCard.good { border-color: #35e065; }
+
+  /* ---------- Control buttons ---------- */
+  #controls { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+  .ctlBtn {
+    position: absolute;
+    pointer-events: auto;
+    width: 84px; height: 84px;
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.26);
+    border: 2px solid rgba(255, 255, 255, 0.75);
+    color: #fff;
+    font-size: 34px;
+    font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+    backdrop-filter: blur(2px);
+  }
+  .ctlBtn:active { background: rgba(255, 255, 255, 0.5); }
+  #btnLeft  { left: calc(env(safe-area-inset-left) + 18px);  bottom: calc(env(safe-area-inset-bottom) + 22px); }
+  #btnUp    { left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 22px); }
+  #btnRight { right: calc(env(safe-area-inset-right) + 18px); bottom: calc(env(safe-area-inset-bottom) + 22px); }
+  #btnPause {
+    right: calc(env(safe-area-inset-right) + 18px);
+    top: calc(env(safe-area-inset-top) + 96px);
+    width: 58px; height: 58px; font-size: 24px; border-radius: 18px;
+  }
+
+  /* ---------- Overlays ---------- */
+  .overlay {
+    position: fixed; inset: 0;
+    background: rgba(6, 10, 30, 0.82);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 10;
+    padding: 20px;
+  }
+  .overlay.hidden { display: none; }
+  .panel {
+    background: #101a4d;
+    border: 3px solid #35e0ff;
+    border-radius: 26px;
+    padding: 26px 30px;
+    text-align: center;
+    color: #fff;
+    max-width: 560px;
+    width: 100%;
+  }
+  body.hc .panel { background: #000; border-color: #ffea00; }
+  .panel h1 { font-size: 34px; margin-bottom: 6px; }
+  .panel .subtitle { font-size: 17px; opacity: 0.9; margin-bottom: 18px; }
+  .speedRow { display: flex; gap: 10px; justify-content: center; margin-bottom: 20px; flex-wrap: wrap; }
+  .speedBtn {
+    flex: 1 1 0;
+    min-width: 120px;
+    padding: 12px 8px;
+    border-radius: 16px;
+    border: 2px solid rgba(255,255,255,0.5);
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 800;
+  }
+  .speedBtn.selected { background: #35e0ff; color: #081030; border-color: #35e0ff; }
+  .bigBtn {
+    background: #ffcf33;
+    color: #101a4d;
+    border: none;
+    border-radius: 18px;
+    font-size: 22px;
+    font-weight: 900;
+    padding: 14px 30px;
+    font-family: inherit;
+  }
+  .bigBtn:active { transform: scale(0.96); }
+  .ghostBtn {
+    background: transparent;
+    color: #fff;
+    border: 2px solid rgba(255,255,255,0.6);
+    border-radius: 18px;
+    font-size: 18px;
+    font-weight: 800;
+    padding: 12px 24px;
+    font-family: inherit;
+  }
+  .statsGrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 16px 0 20px;
+  }
+  .statCell {
+    background: rgba(255,255,255,0.1);
+    border-radius: 14px;
+    padding: 10px;
+  }
+  .statCell .label { font-size: 13px; opacity: 0.85; }
+  .statCell .value { font-size: 24px; font-weight: 900; color: #ffcf33; }
+  .btnRow { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="hudCard">
+      <div id="topicLine">🏃 Mathe-Runner</div>
+      <div id="promptText">Bereit?</div>
+      <div id="optionsLine"></div>
+    </div>
+    <div class="hudCard" id="rightCard">
+      <div id="hearts">❤️❤️❤️</div>
+      <div id="scoreRow">Punkte: <span id="scoreVal">0</span></div>
+      <div id="comboBox" style="display:none">🔥 x<span id="comboVal">2</span></div>
+      <div id="starRow">⭐ <span id="starVal">0</span></div>
+    </div>
+  </div>
+
+  <!-- Feedback card -->
+  <div id="feedbackCard"></div>
+
+  <!-- Touch controls -->
+  <div id="controls">
+    <button class="ctlBtn" id="btnLeft" aria-label="Links">◀</button>
+    <button class="ctlBtn" id="btnUp" aria-label="Springen">⬆</button>
+    <button class="ctlBtn" id="btnRight" aria-label="Rechts">▶</button>
+    <button class="ctlBtn" id="btnPause" aria-label="Pause">⏸</button>
+  </div>
+
+  <!-- Start overlay -->
+  <div class="overlay" id="startOverlay">
+    <div class="panel">
+      <h1>🏃 Mathe-Runner</h1>
+      <div class="subtitle" id="runnerLine">🦊 Los geht's!</div>
+      <div class="speedRow">
+        <button class="speedBtn" data-speed="slow">🐢 Langsam</button>
+        <button class="speedBtn selected" data-speed="normal">🐇 Normal</button>
+        <button class="speedBtn" data-speed="fast">🚀 Schnell</button>
+      </div>
+      <div class="subtitle" style="font-size:14px">Wische links/rechts zwischen den Spuren,<br>wische hoch = springen, runter = rollen.<br>Fahr durch das richtige Zahl-Panel!</div>
+      <button class="bigBtn" id="startBtn">▶ Start</button>
+    </div>
+  </div>
+
+  <!-- Pause overlay -->
+  <div class="overlay hidden" id="pauseOverlay">
+    <div class="panel">
+      <h1>⏸ Pause</h1>
+      <div class="subtitle">Spannend? Weiter geht's!</div>
+      <button class="bigBtn" id="resumeBtn">▶ Weiter</button>
+    </div>
+  </div>
+
+  <!-- Game over overlay -->
+  <div class="overlay hidden" id="overOverlay">
+    <div class="panel">
+      <h1 id="overTitle">🏁 Ende!</h1>
+      <div class="statsGrid">
+        <div class="statCell"><div class="label">Punkte</div><div class="value" id="finalScore">0</div></div>
+        <div class="statCell"><div class="label">Rekord</div><div class="value" id="finalBest">0</div></div>
+        <div class="statCell"><div class="label">Richtig gelöst</div><div class="value" id="finalGates">0/0</div></div>
+        <div class="statCell"><div class="label">Sterne</div><div class="value" id="finalStars">⭐ 0</div></div>
+      </div>
+      <div class="btnRow">
+        <button class="bigBtn" id="againBtn">🔁 Nochmal spielen</button>
+        <button class="ghostBtn" id="doneBtn">Fertig</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="three.min.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

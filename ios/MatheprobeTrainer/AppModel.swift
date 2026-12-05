@@ -301,6 +301,48 @@ final class AppModel: ObservableObject {
         saveProfile(activeProfile)
     }
 
+    // MARK: Math Runner (Three.js game)
+
+    /// Personal best score of the active child in the Math Runner.
+    var runnerHighScore: Int {
+        profileStore.runnerHighScore(for: activeProfile.id)
+    }
+
+    /// Records one answered runner gate: stats, per-task time, stars, daily
+    /// goal, streak and sound — exactly like the classic training flow.
+    func recordRunnerAnswer(topicId: String, correct: Bool, seconds: Int, streak: Int) {
+        guard let topic = Topic(rawValue: topicId) else { return }
+        rollDayIfNeeded()
+        let clamped = min(3600, max(0, seconds))
+        store.record(topic: topic, correct: correct, streak: streak)
+        store.recordTaskTime(topic: topic, seconds: clamped)
+        if correct { addStar(1) }
+        bumpTasksToday()
+        let profile = activeProfile
+        if correct {
+            SoundEffects.shared.correct(soundEnabled: profile.soundEnabled,
+                                        hapticsEnabled: profile.hapticsEnabled)
+        } else {
+            SoundEffects.shared.incorrect(soundEnabled: profile.soundEnabled,
+                                          hapticsEnabled: profile.hapticsEnabled)
+        }
+    }
+
+    /// End of a runner run: high score, bonus stars for ≥3 correct gates,
+    /// badges and dashboard refresh.
+    func recordRunnerRunFinished(score: Int, correctCount: Int, totalGates: Int) {
+        if score > runnerHighScore {
+            profileStore.saveRunnerHighScore(score, for: activeProfile.id)
+        }
+        if correctCount >= 3 {
+            addStar(2)
+            SoundEffects.shared.celebration(soundEnabled: activeProfile.soundEnabled,
+                                            hapticsEnabled: activeProfile.hapticsEnabled)
+        }
+        evaluateBadges()
+        statsVersion += 1
+    }
+
     // MARK: Profile management
 
     func switchProfile(_ profile: UserProfile) {
