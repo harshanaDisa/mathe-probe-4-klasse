@@ -120,7 +120,7 @@ final class MathRunnerCoordinator: NSObject {
                                   highScore: m.runnerHighScore)
         guard let data = try? JSONEncoder().encode(config),
               let json = String(data: data, encoding: .utf8) else { return }
-        eval("window.MathRunner.configure(\(json));")
+        eval("window.MathRunner && window.MathRunner.configure(\(json));")
     }
 
     /// Feeds the next batch of questions (12) for the current topic filter.
@@ -128,7 +128,7 @@ final class MathRunnerCoordinator: NSObject {
         guard model != nil else { return }
         let questions = generator.batch(topicFilter: topicFilter, count: 12)
         let json = encodeJSON(questions)
-        eval("window.MathRunner.enqueueQuestions(\(json));")
+        eval("window.MathRunner && window.MathRunner.enqueueQuestions(\(json));")
     }
 
     /// Topic filter changed (or restart tapped): fresh queue + reset the run.
@@ -140,11 +140,11 @@ final class MathRunnerCoordinator: NSObject {
                                         questions: generator.batch(topicFilter: filter, count: 12))
         guard let data = try? JSONEncoder().encode(payload),
               let json = String(data: data, encoding: .utf8) else { return }
-        eval("window.MathRunner.setTopicReset(\(json));")
+        eval("window.MathRunner && window.MathRunner.setTopicReset(\(json));")
     }
 
     func setPaused(_ paused: Bool) {
-        eval("window.MathRunner.setPaused(\(paused));")
+        eval("window.MathRunner && window.MathRunner.setPaused(\(paused));")
     }
 
     // MARK: Helpers

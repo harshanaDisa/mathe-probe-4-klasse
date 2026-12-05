@@ -41,4 +41,6 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.chanuk.mathe.ios.tests
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: U38ZW5P9FK
         GENERATE_INFOPLIST_FILE: YES

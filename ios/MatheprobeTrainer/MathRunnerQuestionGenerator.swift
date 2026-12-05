@@ -25,7 +25,7 @@ final class MathRunnerQuestionGenerator {
     private var nextId = 0
 
     /// Formats a number with thousands grouping: 305020 → "305 020".
-    private static func fmt(_ n: Int) -> String {
+    static func fmt(_ n: Int) -> String {
         guard n >= 0 else { return "-\(fmt(-n))" }
         let s = String(n)
         var out: [String] = []
@@ -35,7 +35,7 @@ final class MathRunnerQuestionGenerator {
             out.append(String(s[s.index(s.startIndex, offsetBy: start)..<s.index(s.startIndex, offsetBy: i)]))
             i = start
         }
-        return out.joined(separator: " ")
+        return out.reversed().joined(separator: " ")
     }
 
     /// Builds one batch of questions. `topicFilter == nil` mixes all topics.

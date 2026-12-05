@@ -44,6 +44,7 @@
 		D49E54FF26E08F18E8559607 /* ParentGateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9505E1CFBB4AAD057E8416DE /* ParentGateView.swift */; };
 		E03B2B25E3401739A76F468E /* SoundEffects.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FC005F17B8D0AAF624F9737 /* SoundEffects.swift */; };
 		E8B8F422ACF5711BAB792A11 /* Confetti.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68FB0416CAAB12843CA88D6D /* Confetti.swift */; };
+		ECB1C79B9D92ACFCB657C14F /* MathRunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31EF07C3B6EB3121E8C9B9E2 /* MathRunnerTests.swift */; };
 		EEDD70C5B29DDAA55B5F3E91 /* plaettchen.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 684C51CE980CCC67425D8E27 /* plaettchen.mp4 */; };
 		F3A15A7A43FA6B3E47E814A9 /* stellentafel.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = C2FDDD701A1CF0C1113D7ED5 /* stellentafel.mp4 */; };
 		FA338398B1B7CCF424500980 /* NumberToWords.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDB118389C524634101496CB /* NumberToWords.swift */; };
@@ -69,6 +70,7 @@
 		1EA5EC6A98ECBF1E25A53C2F /* MathRunnerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MathRunnerView.swift; sourceTree = "<group>"; };
 		22681FA9E00E4F08E0AF3C13 /* FeedbackSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackSheet.swift; sourceTree = "<group>"; };
 		2D5994F9C76D9BCBC64AC762 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		31EF07C3B6EB3121E8C9B9E2 /* MathRunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MathRunnerTests.swift; sourceTree = "<group>"; };
 		33BC001A3F7F02B683894AF8 /* MathRunnerQuestionGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MathRunnerQuestionGenerator.swift; sourceTree = "<group>"; };
 		359BFD2DBED79BE56316E9A6 /* MatheprobeTrainerTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MatheprobeTrainerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3AFFABAC69D0765691706B6D /* FeedbackModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackModels.swift; sourceTree = "<group>"; };
@@ -175,6 +177,7 @@
 			isa = PBXGroup;
 			children = (
 				6A7083245DCD409D5004526C /* FeedbackReporterTests.swift */,
+				31EF07C3B6EB3121E8C9B9E2 /* MathRunnerTests.swift */,
 				6DC2F37905446F3DA5115BA6 /* RechenstrichTests.swift */,
 			);
 			path = MatheprobeTrainerTests;
@@ -229,6 +232,10 @@
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					375A6661BECB78EDBAFFFE8F = {
+						DevelopmentTeam = U38ZW5P9FK;
+						ProvisioningStyle = Automatic;
+					};
+					584A37FF367E666026936764 = {
 						DevelopmentTeam = U38ZW5P9FK;
 						ProvisioningStyle = Automatic;
 					};
@@ -316,6 +323,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				75A3A05B1FA803DA67D9ED18 /* FeedbackReporterTests.swift in Sources */,
+				ECB1C79B9D92ACFCB657C14F /* MathRunnerTests.swift in Sources */,
 				5658C07F8A6AF570DD4EC0C6 /* RechenstrichTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -383,6 +391,8 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = U38ZW5P9FK;
 				GENERATE_INFOPLIST_FILE = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -523,6 +533,8 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = U38ZW5P9FK;
 				GENERATE_INFOPLIST_FILE = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",

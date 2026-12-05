@@ -425,7 +425,7 @@
   var boardMat = new THREE.MeshLambertMaterial({ color: 0xff5a5f });
   var stripeMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
   var postGeo = new THREE.BoxGeometry(0.16, 0.75, 0.16);
-  for (var bari = 0; bari < 8; baari++) {
+  for (var bari = 0; bari < 8; bari++) {
     var bar = new THREE.Group();
     var board = new THREE.Mesh(boardGeo, boardMat);
     board.position.y = 0.75;
@@ -454,7 +454,7 @@
   }
 
   function corridorBlocked() {
-    return activeGate && !activeGate.resolved && activeGate.position.z < -8 && activeGate.position.z > -135;
+    return activeGate && !activeGate.resolved && activeGate.group.position.z < -8 && activeGate.group.position.z > -135;
   }
 
   function spawnObstacleCluster() {
@@ -928,6 +928,7 @@
   }
 
   function applyPaused(p) {
+    if (p && (!running || over)) { return; }
     paused = p;
     pauseOverlay.classList.toggle('hidden', !p);
   }
@@ -1019,7 +1020,9 @@
 
   $('startBtn').addEventListener('click', function () {
     startOverlay.classList.add('hidden');
+    pauseOverlay.classList.add('hidden');
     running = true;
+    paused = false;
     over = false;
     resetRun();
     if (questionQueue.length === 0) { send('requestQuestions'); }
@@ -1029,7 +1032,9 @@
 
   $('againBtn').addEventListener('click', function () {
     overOverlay.classList.add('hidden');
+    pauseOverlay.classList.add('hidden');
     running = true;
+    paused = false;
     over = false;
     resetRun();
     if (questionQueue.length === 0) { send('requestQuestions'); }
