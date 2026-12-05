@@ -14,18 +14,23 @@
 		1E5C1B0056BFF53B10B8BCB4 /* rechenstrich.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = F21BC2CBC15309C50B350C2C /* rechenstrich.mp4 */; };
 		1FA7D084B267231C9FA86CAF /* ProfilePickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19D93B56621B0E1CFE24412F /* ProfilePickerView.swift */; };
 		2793381A26C21E94FA886E6F /* RootTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B35FE9C1FFF6F4D16432610 /* RootTabView.swift */; };
+		3A642224F553252E773AAFBD /* FeedbackCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADF1E1C14A0768F364841A22 /* FeedbackCapture.swift */; };
 		40FED0483B9129B834A34ABE /* ProfileEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A08AFF24D0F3F6DEF2F6C78 /* ProfileEditorView.swift */; };
 		5658C07F8A6AF570DD4EC0C6 /* RechenstrichTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DC2F37905446F3DA5115BA6 /* RechenstrichTests.swift */; };
 		6AEF330F668C008FA68CBD76 /* ProgressDashboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2814637317A84F2BA05963F /* ProgressDashboard.swift */; };
 		7463C5CB91997F2A1D454532 /* TrainingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96CD969264C160AD7670A4E6 /* TrainingView.swift */; };
+		752F110CCD4EEA8C99E9387C /* FeedbackSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22681FA9E00E4F08E0AF3C13 /* FeedbackSheet.swift */; };
+		75A3A05B1FA803DA67D9ED18 /* FeedbackReporterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A7083245DCD409D5004526C /* FeedbackReporterTests.swift */; };
 		773B02D392CEA9B12C40D4EE /* ProfileStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7A61605F87495BC94323199 /* ProfileStore.swift */; };
 		780B896786425FC06B14C7BA /* zahlendiktat.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 658AD86DA12FAD7E41BCD1DA /* zahlendiktat.mp4 */; };
+		8381DD3A9CEE787ACA870703 /* GitHubFeedbackReporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61815A0B0D7CF951DB6D030B /* GitHubFeedbackReporter.swift */; };
 		91D7C2111C71DF85DD62B814 /* VideosView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BB52109B572A5A211D74424 /* VideosView.swift */; };
 		93FEFEDB13730B5ED8B16BC5 /* ProgressExport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46976379E13C67CE161CF9CF /* ProgressExport.swift */; };
 		960A296CC14F36DCD150D4CD /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = F789B0BD8AF51F0D9668266A /* Models.swift */; };
 		974A9130E7B5CB575B7D7F8F /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71DA2D5AC3397BD46C30D3BA /* AppModel.swift */; };
 		A0E12D65628F053E822F58BC /* KidKeypad.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C03266D6E9E8678535728AD /* KidKeypad.swift */; };
 		A47D378D3E8641D93F92124D /* MatheprobeTrainerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D3F212EFFA07065138D95C8 /* MatheprobeTrainerApp.swift */; };
+		AE24778327B06644CE853039 /* FeedbackModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AFFABAC69D0765691706B6D /* FeedbackModels.swift */; };
 		B432CA69A9012618A90380A8 /* PracticeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB552A2DE81EF98B9BD67C62 /* PracticeView.swift */; };
 		B470FC63ABADDC34D052E0BD /* ProgressStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E020DF3EE9736561774E254D /* ProgressStore.swift */; };
 		C2F4586E2531190B2DB34D73 /* UserProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B5400DFC2BA18A4CEBAC0D6 /* UserProfile.swift */; };
@@ -57,13 +62,17 @@
 		0C03266D6E9E8678535728AD /* KidKeypad.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KidKeypad.swift; sourceTree = "<group>"; };
 		15470BD8D475548C77642910 /* zahl_zerlegen.mp4 */ = {isa = PBXFileReference; path = zahl_zerlegen.mp4; sourceTree = "<group>"; };
 		19D93B56621B0E1CFE24412F /* ProfilePickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfilePickerView.swift; sourceTree = "<group>"; };
+		22681FA9E00E4F08E0AF3C13 /* FeedbackSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackSheet.swift; sourceTree = "<group>"; };
 		2D5994F9C76D9BCBC64AC762 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		359BFD2DBED79BE56316E9A6 /* MatheprobeTrainerTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MatheprobeTrainerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		3AFFABAC69D0765691706B6D /* FeedbackModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackModels.swift; sourceTree = "<group>"; };
 		4642E71B09BFB5D1F4BE6085 /* MatheprobeTrainer.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = MatheprobeTrainer.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		46976379E13C67CE161CF9CF /* ProgressExport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressExport.swift; sourceTree = "<group>"; };
+		61815A0B0D7CF951DB6D030B /* GitHubFeedbackReporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitHubFeedbackReporter.swift; sourceTree = "<group>"; };
 		658AD86DA12FAD7E41BCD1DA /* zahlendiktat.mp4 */ = {isa = PBXFileReference; path = zahlendiktat.mp4; sourceTree = "<group>"; };
 		684C51CE980CCC67425D8E27 /* plaettchen.mp4 */ = {isa = PBXFileReference; path = plaettchen.mp4; sourceTree = "<group>"; };
 		68FB0416CAAB12843CA88D6D /* Confetti.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Confetti.swift; sourceTree = "<group>"; };
+		6A7083245DCD409D5004526C /* FeedbackReporterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackReporterTests.swift; sourceTree = "<group>"; };
 		6B35FE9C1FFF6F4D16432610 /* RootTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootTabView.swift; sourceTree = "<group>"; };
 		6B5400DFC2BA18A4CEBAC0D6 /* UserProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserProfile.swift; sourceTree = "<group>"; };
 		6D3F212EFFA07065138D95C8 /* MatheprobeTrainerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatheprobeTrainerApp.swift; sourceTree = "<group>"; };
@@ -75,6 +84,7 @@
 		9A08AFF24D0F3F6DEF2F6C78 /* ProfileEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileEditorView.swift; sourceTree = "<group>"; };
 		9BB52109B572A5A211D74424 /* VideosView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideosView.swift; sourceTree = "<group>"; };
 		AA5E2C0E3118CB84069DC19E /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		ADF1E1C14A0768F364841A22 /* FeedbackCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackCapture.swift; sourceTree = "<group>"; };
 		C2814637317A84F2BA05963F /* ProgressDashboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressDashboard.swift; sourceTree = "<group>"; };
 		C29D81FE0ADC79F15A4D6C73 /* zahlenstrahl.mp4 */ = {isa = PBXFileReference; path = zahlenstrahl.mp4; sourceTree = "<group>"; };
 		C2FDDD701A1CF0C1113D7ED5 /* stellentafel.mp4 */ = {isa = PBXFileReference; path = stellentafel.mp4; sourceTree = "<group>"; };
@@ -105,6 +115,10 @@
 				71DA2D5AC3397BD46C30D3BA /* AppModel.swift */,
 				0286394AAECBE1B3C6979DFB /* Badges.swift */,
 				68FB0416CAAB12843CA88D6D /* Confetti.swift */,
+				ADF1E1C14A0768F364841A22 /* FeedbackCapture.swift */,
+				3AFFABAC69D0765691706B6D /* FeedbackModels.swift */,
+				22681FA9E00E4F08E0AF3C13 /* FeedbackSheet.swift */,
+				61815A0B0D7CF951DB6D030B /* GitHubFeedbackReporter.swift */,
 				AA5E2C0E3118CB84069DC19E /* HomeView.swift */,
 				0C03266D6E9E8678535728AD /* KidKeypad.swift */,
 				6D3F212EFFA07065138D95C8 /* MatheprobeTrainerApp.swift */,
@@ -148,6 +162,7 @@
 		8BF8E07F61B6B095726449A0 /* MatheprobeTrainerTests */ = {
 			isa = PBXGroup;
 			children = (
+				6A7083245DCD409D5004526C /* FeedbackReporterTests.swift */,
 				6DC2F37905446F3DA5115BA6 /* RechenstrichTests.swift */,
 			);
 			path = MatheprobeTrainerTests;
@@ -253,6 +268,10 @@
 				974A9130E7B5CB575B7D7F8F /* AppModel.swift in Sources */,
 				C7A7AC1B089961B8BC7A7724 /* Badges.swift in Sources */,
 				E8B8F422ACF5711BAB792A11 /* Confetti.swift in Sources */,
+				3A642224F553252E773AAFBD /* FeedbackCapture.swift in Sources */,
+				AE24778327B06644CE853039 /* FeedbackModels.swift in Sources */,
+				752F110CCD4EEA8C99E9387C /* FeedbackSheet.swift in Sources */,
+				8381DD3A9CEE787ACA870703 /* GitHubFeedbackReporter.swift in Sources */,
 				C95C8758C1E37C54EE664598 /* HomeView.swift in Sources */,
 				A0E12D65628F053E822F58BC /* KidKeypad.swift in Sources */,
 				A47D378D3E8641D93F92124D /* MatheprobeTrainerApp.swift in Sources */,
@@ -280,6 +299,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				75A3A05B1FA803DA67D9ED18 /* FeedbackReporterTests.swift in Sources */,
 				5658C07F8A6AF570DD4EC0C6 /* RechenstrichTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -304,6 +324,7 @@
 				DEVELOPMENT_TEAM = U38ZW5P9FK;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Matheprobe;
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Für Sprachnotizen in Fehlerberichten und Ideen.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -327,6 +348,7 @@
 				DEVELOPMENT_TEAM = U38ZW5P9FK;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Matheprobe;
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Für Sprachnotizen in Fehlerberichten und Ideen.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
