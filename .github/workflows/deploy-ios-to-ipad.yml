@@ -22,6 +22,13 @@ jobs:
         with:
           persist-credentials: false
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Test Math Runner JavaScript
+        run: node --test ios/MathRunnerTests/MathRunnerRuntimeTests.js
+
       - name: Check device configuration
         run: |
           if [[ -z "$IOS_DEVICE_UDID" ]]; then
