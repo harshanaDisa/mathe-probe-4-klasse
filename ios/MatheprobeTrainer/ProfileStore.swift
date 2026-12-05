@@ -7,7 +7,21 @@ import Foundation
 ///   v2_show_launch_picker   → Bool
 ///   v2_stats_<uuid>         → JSON [String: TopicStats]
 ///   v2_tasktimes_<uuid>     → JSON [TaskTimeRecord]
+///   v2_runner_highscore_<uuid> → Int (Math Runner best score)
+///   v2_runner_stats_<uuid>     → JSON RunnerStats (cumulative Spiel stats)
 /// Legacy "stats" key is preserved read-only after migration.
+
+/// Cumulative Math Runner (Spiel) statistics for one child.
+/// The high score lives in its own key (`v2_runner_highscore_`).
+struct RunnerStats: Codable {
+    var totalRuns = 0
+    var totalCoins = 0
+    var totalCorrect = 0
+    var totalGates = 0
+    /// Best combo/streak achieved inside a single run.
+    var bestStreak = 0
+}
+
 final class ProfileStore {
 
     static let shared = ProfileStore()
@@ -77,6 +91,7 @@ final class ProfileStore {
         defaults.removeObject(forKey: "v2_stats_\(id.uuidString)")
         defaults.removeObject(forKey: "v2_tasktimes_\(id.uuidString)")
         defaults.removeObject(forKey: "v2_runner_highscore_\(id.uuidString)")
+        defaults.removeObject(forKey: runnerStatsKey(for: id))
         if activeProfileId == id {
             defaults.removeObject(forKey: activeKey)
         }
@@ -102,6 +117,7 @@ final class ProfileStore {
     func resetStats(for profileId: UUID) {
         defaults.removeObject(forKey: statsKey(for: profileId))
         defaults.removeObject(forKey: runnerHighScoreKey(for: profileId))
+        defaults.removeObject(forKey: runnerStatsKey(for: profileId))
     }
 
     // MARK: Math Runner high score scoped per profile
@@ -114,6 +130,23 @@ final class ProfileStore {
 
     func saveRunnerHighScore(_ score: Int, for profileId: UUID) {
         defaults.set(score, forKey: runnerHighScoreKey(for: profileId))
+    }
+
+    // MARK: Cumulative Spiel (Math Runner) stats scoped per profile
+
+    func runnerStatsKey(for profileId: UUID) -> String { "v2_runner_stats_\(profileId.uuidString)" }
+
+    func runnerStats(for profileId: UUID) -> RunnerStats {
+        guard let data = defaults.data(forKey: runnerStatsKey(for: profileId)),
+              let obj = try? JSONDecoder().decode(RunnerStats.self, from: data)
+        else { return RunnerStats() }
+        return obj
+    }
+
+    func saveRunnerStats(_ stats: RunnerStats, for profileId: UUID) {
+        if let data = try? JSONEncoder().encode(stats) {
+            defaults.set(data, forKey: runnerStatsKey(for: profileId))
+        }
     }
 
     // MARK: Task times scoped per profile

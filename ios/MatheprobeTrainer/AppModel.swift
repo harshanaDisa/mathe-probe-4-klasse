@@ -308,6 +308,11 @@ final class AppModel: ObservableObject {
         profileStore.runnerHighScore(for: activeProfile.id)
     }
 
+    /// Cumulative Spiel statistics of the active child (runs, coins, …).
+    var runnerStats: RunnerStats {
+        profileStore.runnerStats(for: activeProfile.id)
+    }
+
     /// Records one answered runner gate: stats, per-task time, stars, daily
     /// goal, streak and sound — exactly like the classic training flow.
     func recordRunnerAnswer(topicId: String, correct: Bool, seconds: Int, streak: Int) {
@@ -328,12 +333,20 @@ final class AppModel: ObservableObject {
         }
     }
 
-    /// End of a runner run: high score, bonus stars for ≥3 correct gates,
-    /// badges and dashboard refresh.
-    func recordRunnerRunFinished(score: Int, correctCount: Int, totalGates: Int) {
+    /// End of a runner run: high score, cumulative Spiel stats, bonus stars
+    /// for ≥3 correct gates, badges and dashboard refresh.
+    func recordRunnerRunFinished(score: Int, correctCount: Int, totalGates: Int,
+                                 bestStreak: Int = 0, coins: Int = 0) {
         if score > runnerHighScore {
             profileStore.saveRunnerHighScore(score, for: activeProfile.id)
         }
+        var rs = profileStore.runnerStats(for: activeProfile.id)
+        rs.totalRuns += 1
+        rs.totalCoins += max(0, coins)
+        rs.totalCorrect += max(0, correctCount)
+        rs.totalGates += max(0, totalGates)
+        rs.bestStreak = max(rs.bestStreak, max(0, bestStreak))
+        profileStore.saveRunnerStats(rs, for: activeProfile.id)
         if correctCount >= 3 {
             addStar(2)
             SoundEffects.shared.celebration(soundEnabled: activeProfile.soundEnabled,

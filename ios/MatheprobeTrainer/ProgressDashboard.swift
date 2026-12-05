@@ -28,6 +28,7 @@ struct MyProgressView: View {
                         topicRow(topic, stats[topic.id] ?? TopicStats())
                     }
                     badgesShelf
+                    spielStatsCard
                     exportSection
                     resetSection
                 }
@@ -90,11 +91,58 @@ struct MyProgressView: View {
                 model.profileStore.stats(for: id)
             } taskTimesFor: { id in
                 model.profileStore.taskTimes(for: id)
+            } runnerHighScoreFor: { id in
+                model.profileStore.runnerHighScore(for: id)
+            } runnerStatsFor: { id in
+                model.profileStore.runnerStats(for: id)
             }
             exportFile = ExportFile(url: try ProgressExporter.writeJSON(doc))
             exportError = nil
         } catch {
             exportError = "Export fehlgeschlagen: \(error.localizedDescription)"
+        }
+    }
+
+    /// 🎮 Spiel (Math Runner) statistics for the active child.
+    private var spielStatsCard: some View {
+        let rs = model.runnerStats
+        let high = model.runnerHighScore
+        return VStack(alignment: .leading, spacing: 10) {
+            Label("Mein Spiel", systemImage: "gamecontroller.fill")
+                .font(.headline)
+                .foregroundStyle(KidPalette.grape)
+            if rs.totalRuns == 0 {
+                Text("Noch keine Spielrunde gespielt. Im Spiel-Tab sammelst du Rekord, Münzen und Serien!")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } else {
+                VStack(spacing: 7) {
+                    spielStatRow("🏆", "Rekord", "\(high)")
+                    spielStatRow("🎮", "Runden gespielt", "\(rs.totalRuns)")
+                    spielStatRow("🪙", "Münzen gesammelt", "\(rs.totalCoins)")
+                    spielStatRow("✅", "Richtige Antworten", "\(rs.totalCorrect) von \(rs.totalGates)")
+                    spielStatRow("🔥", "Beste Serie", "\(rs.bestStreak)")
+                }
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(KidPalette.card)
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .strokeBorder(KidPalette.grape.opacity(0.5), lineWidth: KidThemeConfig.outlineWidth)
+        )
+    }
+
+    private func spielStatRow(_ emoji: String, _ label: String, _ value: String) -> some View {
+        HStack {
+            Text("\(emoji) \(label)")
+                .font(.subheadline)
+            Spacer()
+            Text(value)
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(KidPalette.grape)
         }
     }
 

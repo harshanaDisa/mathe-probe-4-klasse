@@ -99,6 +99,7 @@
   var starsEarned = 0;
   var correctCount = 0;
   var totalGates = 0;
+  var coinsThisRun = 0;
   var gateShownAt = 0;
   var slowmoUntil = 0;
   var gameOverPending = 0;
@@ -582,6 +583,7 @@
         o.active = false;
         o.mesh.visible = false;
         score += 10;
+        coinsThisRun++;
         send('coinCollected');
         updateHud();
       } else if (z > RECYCLE_Z) {
@@ -894,6 +896,7 @@
     starsEarned = 0;
     correctCount = 0;
     totalGates = 0;
+    coinsThisRun = 0;
     gameOverPending = 0;
     slowmoUntil = 0;
     runnerLane = 1;
@@ -924,7 +927,7 @@
     $('finalStars').textContent = '⭐ ' + starsEarned;
     $('overTitle').textContent = score >= config.highScore && config.highScore > 0 ? '🏆 Neuer Rekord!' : '🏁 Ende!';
     overOverlay.classList.remove('hidden');
-    send('gameOver', { score: score, correctCount: correctCount, totalGates: totalGates, bestStreak: bestCombo });
+    send('gameOver', { score: score, correctCount: correctCount, totalGates: totalGates, bestStreak: bestCombo, coins: coinsThisRun });
   }
 
   function applyPaused(p) {

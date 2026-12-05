@@ -2,6 +2,16 @@ import Foundation
 import SwiftUI
 import UIKit
 
+/// Snapshot of the cumulative Spiel (Math Runner) statistics of one child.
+struct RunnerStatsExport: Codable {
+    let highScore: Int
+    let totalRuns: Int
+    let totalCoins: Int
+    let totalCorrect: Int
+    let totalGates: Int
+    let bestStreak: Int
+}
+
 /// One child's complete progress snapshot inside a JSON export.
 struct ChildProgressExport: Codable {
     let profile: UserProfile
@@ -12,6 +22,8 @@ struct ChildProgressExport: Codable {
     let taskTimes: [ExportedTaskTime]
     /// Time aggregated per topic for a quick overview.
     let timePerTopic: [String: TopicTimeSummary]
+    /// Spiel (Math Runner) stats; nil in files exported before format v3.
+    let runner: RunnerStatsExport?
 }
 
 /// Seconds spent on one task, including when it was answered.
@@ -56,12 +68,15 @@ struct FamilyProgressExport: Codable {
 enum ProgressExporter {
     static let formatName = "matheprobe-progress"
     /// v2 adds per-task times (`taskTimes`) and per-topic durations (`timePerTopic`).
-    static let formatVersion = 2
+    /// v3 adds cumulative Spiel (Math Runner) stats (`runner`).
+    static let formatVersion = 3
 
     /// Build the export document for all children.
     static func document(profiles: [UserProfile],
                          statsFor: (UUID) -> [String: TopicStats],
-                         taskTimesFor: (UUID) -> [TaskTimeRecord]) -> FamilyProgressExport {
+                         taskTimesFor: (UUID) -> [TaskTimeRecord],
+                         runnerHighScoreFor: (UUID) -> Int,
+                         runnerStatsFor: (UUID) -> RunnerStats) -> FamilyProgressExport {
         let children = profiles.map { profile in
             let stats = statsFor(profile.id)
             let totals = TopicTotals(
@@ -75,6 +90,7 @@ enum ProgressExporter {
                 ExportedBadge(id: $0.id, title: $0.title, emoji: $0.emoji)
             }
             let times = taskTimesFor(profile.id)
+            let runnerStats = runnerStatsFor(profile.id)
             let taskTimes = times.map {
                 ExportedTaskTime(topic: $0.topicId, answeredAt: $0.answeredAt, seconds: $0.seconds)
             }
@@ -88,7 +104,14 @@ enum ProgressExporter {
             }
             return ChildProgressExport(profile: profile, stats: stats, totals: totals,
                                        badges: badges, taskTimes: taskTimes,
-                                       timePerTopic: timePerTopic)
+                                       timePerTopic: timePerTopic,
+                                       runner: RunnerStatsExport(
+                                           highScore: runnerHighScoreFor(profile.id),
+                                           totalRuns: runnerStats.totalRuns,
+                                           totalCoins: runnerStats.totalCoins,
+                                           totalCorrect: runnerStats.totalCorrect,
+                                           totalGates: runnerStats.totalGates,
+                                           bestStreak: runnerStats.bestStreak))
         }
         return FamilyProgressExport(format: formatName, version: formatVersion,
                                     exportedAt: Date(), children: children)

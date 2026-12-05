@@ -90,9 +90,13 @@ final class MathRunnerCoordinator: NSObject {
             let score = body["score"] as? Int ?? 0
             let correctCount = body["correctCount"] as? Int ?? 0
             let totalGates = body["totalGates"] as? Int ?? 0
+            let bestStreak = body["bestStreak"] as? Int ?? 0
+            let coins = body["coins"] as? Int ?? 0
             model?.recordRunnerRunFinished(score: score,
                                            correctCount: correctCount,
-                                           totalGates: totalGates)
+                                           totalGates: totalGates,
+                                           bestStreak: bestStreak,
+                                           coins: coins)
 
         case "error":
             let msg = body["message"] as? String ?? "unbekannt"
