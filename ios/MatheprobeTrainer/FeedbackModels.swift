@@ -221,9 +221,14 @@ enum FeedbackIssueBody {
 
     static func uploadName(for attachment: FeedbackAttachment, reportID: UUID) -> String {
         let originalName = URL(fileURLWithPath: attachment.fileName)
-        let source = originalName.deletingPathExtension().lastPathComponent
-            .folding(options: .diacriticInsensitive, locale: Locale(identifier: "en_US_POSIX"))
+        let rawBase = originalName.deletingPathExtension().lastPathComponent
             .lowercased()
+            .replacingOccurrences(of: "ä", with: "ae")
+            .replacingOccurrences(of: "ö", with: "oe")
+            .replacingOccurrences(of: "ü", with: "ue")
+            .replacingOccurrences(of: "ß", with: "ss")
+        let source = rawBase
+            .folding(options: .diacriticInsensitive, locale: Locale(identifier: "en_US_POSIX"))
         var slug = ""
         for scalar in source.unicodeScalars {
             let isASCIIAlphaNumeric = (48...57).contains(scalar.value)
