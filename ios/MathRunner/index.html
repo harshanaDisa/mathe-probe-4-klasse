@@ -51,6 +51,9 @@
 
   body.hc .hudCard { background: #000; border: 3px solid #ffea00; }
   body.hc #comboBox { color: #ffea00; }
+  /* Keep the question info clearly visible while the game is paused. */
+  body.paused #hud { z-index: 12; }
+  body.paused .hudCard { background: rgba(10, 16, 50, 0.97); }
 
   /* ---------- Feedback card ---------- */
   #feedbackCard {

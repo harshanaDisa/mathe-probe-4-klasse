@@ -931,6 +931,8 @@
     if (p && (!running || over)) { return; }
     paused = p;
     pauseOverlay.classList.toggle('hidden', !p);
+    // Raise the HUD above the pause overlay so the question stays readable.
+    document.body.classList.toggle('paused', p);
   }
 
   // ============================================================
