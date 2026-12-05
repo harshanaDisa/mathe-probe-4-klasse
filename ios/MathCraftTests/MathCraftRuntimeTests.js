@@ -626,6 +626,32 @@ test('a trigger with an empty queue waits for questions and auto-opens — never
   assert.equal(runtime.window.MathCraft._test.state().queueLength, 0);
 });
 
+test('a second trigger cannot replace a pending craft reward while questions load', () => {
+  const runtime = createRuntime();
+  runtime.elements.get('startBtn').click();
+
+  runtime.window.MathCraft._test.chooseBundle(0); // first request: planks
+  runtime.window.MathCraft._test.chooseBundle(1); // queued request must not replace it
+  runtime.window.MathCraft.enqueueQuestions([makeQuestion()]);
+  runtime.elements.get('ans1').click();
+
+  assert.equal(runtime.window.MathCraft._test.inventorySlot(0).count, 8 + 12);
+  assert.equal(runtime.window.MathCraft._test.inventorySlot(1).count, 4);
+});
+
+test('correct craft reward autosaves updated inventory', () => {
+  const runtime = createRuntime();
+  runtime.elements.get('startBtn').click();
+  runtime.window.MathCraft.enqueueQuestions([makeQuestion()]);
+  runtime.window.MathCraft._test.chooseBundle(0);
+  runtime.elements.get('ans1').click();
+  runtime.advanceFrames(310);
+
+  const save = runtime.messages.find((message) => message.type === 'saveWorld');
+  assert.ok(save, 'craft reward schedules a world save');
+  assert.equal(save.inventory[0].count, 8 + 12);
+});
+
 test('blueprint pedestals: plans exist, one question stamps one layer', () => {
   const runtime = createRuntime();
   const plans = runtime.window.MathCraft._test.blueprintInfo();

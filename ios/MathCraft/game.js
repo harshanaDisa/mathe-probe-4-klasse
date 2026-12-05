@@ -1826,7 +1826,7 @@
   var pendingContext = null; // a trigger waiting for the Swift question batch
 
   function startQuestion(context) {
-    if (activeQuestion) return; // one question at a time
+    if (activeQuestion || pendingContext) return; // keep first trigger while a batch loads
     if (!context || !context.kind) return;
     if (questionQueue.length === 0) {
       if (!hasBridge) {
@@ -2067,6 +2067,7 @@
     } else if (ctx.kind === 'slime') {
       duelSlime(ctx.slime);
     }
+    scheduleSave();
   }
 
   function showToast(title, answer, hint, onHide) {
