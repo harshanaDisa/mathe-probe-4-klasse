@@ -32,7 +32,7 @@
   var B = {
     AIR: 0, GRASS: 1, DIRT: 2, STONE: 3, WOOD: 4, LEAVES: 5, SAND: 6,
     WATER: 7, PLANK: 8, BRICK: 9, GLASS: 10, GLOWSTONE: 11,
-    COAL: 12, IRON: 13, GOLD: 14, DIAMOND: 15
+    COAL: 12, IRON: 13, GOLD: 14, DIAMOND: 15, PEDESTAL: 16
   };
   var ORE_IDS = [B.COAL, B.IRON, B.GOLD, B.DIAMOND];
 
@@ -40,7 +40,7 @@
   var T = {
     GRASS_TOP: 0, GRASS_SIDE: 1, DIRT: 2, STONE: 3, WOOD_SIDE: 4, WOOD_TOP: 5,
     LEAVES: 6, SAND: 7, WATER: 8, PLANK: 9, BRICK: 10, GLASS: 11,
-    GLOWSTONE: 12, COAL: 13, IRON: 14, GOLD: 15, DIAMOND: 16
+    GLOWSTONE: 12, COAL: 13, IRON: 14, GOLD: 15, DIAMOND: 16, PEDESTAL: 17
   };
 
   // Per-block face tiles: { top, bottom, side }
@@ -60,6 +60,7 @@
   FACE_TILES[B.IRON]      = { top: T.IRON, bottom: T.IRON, side: T.IRON };
   FACE_TILES[B.GOLD]      = { top: T.GOLD, bottom: T.GOLD, side: T.GOLD };
   FACE_TILES[B.DIAMOND]   = { top: T.DIAMOND, bottom: T.DIAMOND, side: T.DIAMOND };
+  FACE_TILES[B.PEDESTAL]  = { top: T.PEDESTAL, bottom: T.PEDESTAL, side: T.PEDESTAL };
 
   // Solid = collidable & raycast-hittable. Water is pass-through.
   function isSolid(id) { return id !== B.AIR && id !== B.WATER; }
@@ -204,6 +205,16 @@
     ore(T.IRON, 15, '#d78d59', '#b06f3f');
     ore(T.GOLD, 16, '#f7d23e', '#d99f22');
     ore(T.DIAMOND, 17, '#5fe3d7', '#37b3aa');
+
+    // Blueprint pedestal: dark stone with a glowing cyan rune.
+    c = cell(T.PEDESTAL); r = rand(T.PEDESTAL, 18);
+    noise(c, r, '#3a3f52', ['#32374a', '#454b60'], 35);
+    ctx.fillStyle = '#5fe3d7';
+    ctx.fillRect(c.ox + 7, c.oy + 3, 2, 10);
+    ctx.fillRect(c.ox + 4, c.oy + 6, 8, 2);
+    ctx.fillRect(c.ox + 5, c.oy + 11, 6, 2);
+    ctx.fillStyle = '#9fe8ff';
+    ctx.fillRect(c.ox + 7, c.oy + 5, 2, 2);
 
     atlasTexture = new THREE.CanvasTexture(atlasCanvas);
     atlasTexture.magFilter = THREE.NearestFilter;
@@ -361,6 +372,174 @@
           }
         }
       }
+    }
+
+    // --- blueprint pedestals (Pillar C): build challenges on flat ground ---
+    blueprints = [];
+    function flatScore(x, z, r) {
+      if (x - r < 1 || x + r >= WORLD_X - 1 || z - r < 1 || z + r >= WORLD_Z - 1) return -1;
+      var h0 = heights[z * WORLD_X + x];
+      if (h0 < 3 || nearPond(x, z) || inOutcrop(x, z)) return -1;
+      var spread = 0;
+      for (var dz = -r; dz <= r; dz++) {
+        for (var dx = -r; dx <= r; dx++) {
+          spread = Math.max(spread, Math.abs(heights[(z + dz) * WORLD_X + (x + dx)] - h0));
+        }
+      }
+      // no trees inside the footprint
+      for (var tz2 = z - r; tz2 <= z + r; tz2++) {
+        for (var tx2 = x - r; tx2 <= x + r; tx2++) {
+          for (var ty2 = h0; ty2 < WORLD_Y; ty2++) {
+            var tid = getBlock(tx2, ty2, tz2);
+            if (tid === B.WOOD || tid === B.LEAVES) return -1;
+          }
+        }
+      }
+      return spread; // 0 = perfectly flat
+    }
+    function levelArea(x, z, r, h0) {
+      for (var dz = -r; dz <= r; dz++) {
+        for (var dx = -r; dx <= r; dx++) {
+          var xx = x + dx, zz = z + dz;
+          heights[zz * WORLD_X + xx] = h0;
+          for (var y = 0; y < h0; y++) {
+            var id2;
+            if (y === h0 - 1) id2 = B.GRASS;
+            else if (y >= h0 - 3) id2 = B.DIRT;
+            else id2 = B.STONE;
+            if (y === 0) id2 = B.STONE;
+            setBlockRaw(xx, y, zz, id2);
+          }
+          for (var y2 = h0; y2 < WORLD_Y; y2++) setBlockRaw(xx, y2, zz, B.AIR);
+        }
+      }
+    }
+    var chosenSpots = [];
+    function chooseFlatSpot(minDist) {
+      var best = null, bestScore = 999;
+      for (var z2 = 6; z2 < WORLD_Z - 6; z2++) {
+        for (var x2 = 6; x2 < WORLD_X - 6; x2++) {
+          var sc = flatScore(x2, z2, 2);
+          if (sc < 0 || sc >= bestScore) continue;
+          var tooClose = false;
+          for (var k = 0; k < chosenSpots.length; k++) {
+            if (Math.abs(chosenSpots[k].x - x2) + Math.abs(chosenSpots[k].z - z2) < minDist) { tooClose = true; break; }
+          }
+          if (tooClose) continue;
+          bestScore = sc; best = { x: x2, z: z2 };
+        }
+      }
+      return best;
+    }
+    function ringCells(px, pz, r, y, skipDoor, blockId) {
+      var cells = [];
+      for (var dz = -r; dz <= r; dz++) {
+        for (var dx = -r; dx <= r; dx++) {
+          if (Math.max(Math.abs(dx), Math.abs(dz)) !== r) continue; // perimeter only
+          if (skipDoor && dx === 0 && dz === -r) continue; // doorway gap
+          cells.push([px + dx, y, pz + dz, blockId]);
+        }
+      }
+      return cells;
+    }
+    function fullCells(px, pz, r, y, blockId) {
+      var cells = [];
+      for (var dz = -r; dz <= r; dz++) {
+        for (var dx = -r; dx <= r; dx++) cells.push([px + dx, y, pz + dz, blockId]);
+      }
+      return cells;
+    }
+
+    // --- Kleines Haus: 5×5 footprint, 4 layers, 71 blocks ---
+    var houseSpot = chooseFlatSpot(0);
+    if (houseSpot) {
+      chosenSpots.push(houseSpot);
+      var hpy = heights[houseSpot.z * WORLD_X + houseSpot.x];
+      levelArea(houseSpot.x, houseSpot.z, 2, hpy);
+      var hpx = houseSpot.x, hpz = houseSpot.z;
+      setBlockRaw(hpx, hpy, hpz, B.PEDESTAL);
+      var hL3 = ringCells(hpx, hpz, 2, hpy + 2, true, B.PLANK);
+      for (var hc = 0; hc < hL3.length; hc++) {
+        var cell3 = hL3[hc];
+        var isSideMid = (Math.abs(cell3[0] - hpx) === 2 && cell3[2] === hpz) || (cell3[0] === hpx && cell3[2] === hpz + 2);
+        if (isSideMid) cell3[3] = B.GLASS;
+      }
+      blueprints.push({
+        key: 'haus', name: 'Kleines Haus', emoji: '🏠',
+        pos: { x: hpx, y: hpy, z: hpz },
+        layers: [
+          { label: 'Fundament', cells: ringCells(hpx, hpz, 2, hpy, false, B.STONE) },
+          { label: 'Wände', cells: ringCells(hpx, hpz, 2, hpy + 1, true, B.PLANK) },
+          { label: 'Fenster', cells: hL3 },
+          { label: 'Dach', cells: fullCells(hpx, hpz, 2, hpy + 3, B.BRICK) }
+        ]
+      });
+    }
+
+    // --- Wachturm: 3×3 footprint, 3 layers, 33 blocks ---
+    var towerSpot = chooseFlatSpot(8);
+    if (towerSpot) {
+      chosenSpots.push(towerSpot);
+      var tpy = heights[towerSpot.z * WORLD_X + towerSpot.x];
+      levelArea(towerSpot.x, towerSpot.z, 1, tpy);
+      var tpx = towerSpot.x, tpz = towerSpot.z;
+      setBlockRaw(tpx, tpy, tpz, B.PEDESTAL);
+      var tL2 = ringCells(tpx, tpz, 1, tpy + 1, false, B.WOOD)
+        .concat(ringCells(tpx, tpz, 1, tpy + 2, false, B.WOOD));
+      blueprints.push({
+        key: 'turm', name: 'Wachturm', emoji: '🗼',
+        pos: { x: tpx, y: tpy, z: tpz },
+        layers: [
+          { label: 'Fundament', cells: ringCells(tpx, tpz, 1, tpy, false, B.STONE) },
+          { label: 'Turm', cells: tL2 },
+          { label: 'Licht', cells: fullCells(tpx, tpz, 1, tpy + 3, B.GLOWSTONE) }
+        ]
+      });
+    }
+
+    // --- Teich-Brücke: 3 layers across the pond, pedestal at the west shore ---
+    var bX0 = Math.max(1, pcx - pr - 1), bX1 = Math.min(WORLD_X - 2, pcx + pr + 1);
+    var bZ0 = Math.max(0, pcz - 1), bZ1 = Math.min(WORLD_Z - 1, pcz + 1);
+    // Level the deck corridor so the bridge is visible and buildable —
+    // outcrops/trees must not bury the deck cells.
+    for (var ccx = bX0; ccx <= bX1; ccx++) {
+      for (var ccz = bZ0; ccz <= bZ1; ccz++) {
+        heights[ccz * WORLD_X + ccx] = 2;
+        setBlockRaw(ccx, 0, ccz, B.STONE);
+        setBlockRaw(ccx, 1, ccz, B.SAND);
+        for (var ccy = 2; ccy < WORLD_Y; ccy++) setBlockRaw(ccx, ccy, ccz, B.AIR);
+      }
+    }
+    var bridgePos = null;
+    var shoreEnds = [[bX0, pcz - 2], [bX1, pcz - 2]];
+    for (var se = 0; se < shoreEnds.length && !bridgePos; se++) {
+      var ex = shoreEnds[se][0], ez = shoreEnds[se][1];
+      if (ez < 1 || ez >= WORLD_Z - 1) continue;
+      var ey = surfaceY(ex, ez);
+      if (ey >= 1 && getBlock(ex, ey, ez) !== B.WATER && getBlock(ex, ey + 1, ez) === B.AIR) {
+        bridgePos = { x: ex, y: ey + 1, z: ez };
+      }
+    }
+    if (bridgePos) {
+      setBlockRaw(bridgePos.x, bridgePos.y, bridgePos.z, B.PEDESTAL);
+      var bL1 = [], bL2 = [], bL3 = [];
+      for (var bx = bX0; bx <= bX1; bx++) {
+        for (var bz = bZ0; bz <= bZ1; bz++) {
+          bL1.push([bx, 2, bz, B.STONE]);
+          bL2.push([bx, 3, bz, B.PLANK]);
+        }
+        bL3.push([bx, 4, bZ0, B.BRICK]);
+        bL3.push([bx, 4, bZ1, B.BRICK]);
+      }
+      blueprints.push({
+        key: 'bruecke', name: 'Teich-Brücke', emoji: '🌉',
+        pos: bridgePos,
+        layers: [
+          { label: 'Fundament', cells: bL1 },
+          { label: 'Fahrbahn', cells: bL2 },
+          { label: 'Geländer', cells: bL3 }
+        ]
+      });
     }
 
     // --- math ores sprinkled into stone ---
@@ -615,6 +794,54 @@
     var slot = inventory[selectedSlot];
     var type = (slot && slot.id !== B.AIR) ? slot.id : B.PLANK;
     startQuestion({ kind: 'craft', refill: selectedSlot, blockType: type });
+  }
+
+  // ---------------------------------------------------------------- blueprint plans (Pillar C)
+  // 2–3 build challenges (Kleines Haus, Wachturm, Teich-Brücke). Each tap on
+  // a glowing pedestal stamps exactly one layer after one correct math answer.
+  // Progress is derived from the world, so it survives reloads via the edit map.
+  var blueprints = []; // [{key, name, emoji, pos, layers: [{label, cells: [[x,y,z,blockId],...]}]}]
+
+  function findBlueprintAt(x, y, z) {
+    for (var i = 0; i < blueprints.length; i++) {
+      var bp = blueprints[i];
+      if (bp.pos.x === x && bp.pos.y === y && bp.pos.z === z) return bp;
+    }
+    return null;
+  }
+
+  function findBlueprint(key) {
+    for (var i = 0; i < blueprints.length; i++) {
+      if (blueprints[i].key === key) return blueprints[i];
+    }
+    return null;
+  }
+
+  function blueprintBuiltCount(bp) {
+    var built = 0;
+    for (var i = 0; i < bp.layers.length; i++) {
+      var cells = bp.layers[i].cells;
+      if (cells.length && getBlock(cells[0][0], cells[0][1], cells[0][2]) !== B.AIR) built++;
+    }
+    return built;
+  }
+
+  function stampBlueprintLayer(bp, layerIdx) {
+    var layer = bp.layers[layerIdx];
+    if (!layer || !layer.cells.length) return;
+    var cx = 0, cy = 0, cz = 0;
+    for (var i = 0; i < layer.cells.length; i++) {
+      var c = layer.cells[i];
+      setBlockWithEdit(c[0], c[1], c[2], c[3]);
+      cx += c[0]; cy += c[1]; cz += c[2];
+    }
+    var n = layer.cells.length;
+    spawnParticles(cx / n + 0.5, cy / n + 0.5, cz / n + 0.5, layer.cells[0][3], 16);
+    blocksPlaced += layer.cells.length;
+    send('blockEvent', { action: 'place' });
+    refreshSurfaceTargets();
+    refreshBeacons();
+    updateCompass();
   }
 
   // ---------------------------------------------------------------- chunk mesher
@@ -1138,6 +1365,20 @@
     if (hit.y === 0) return; // bedrock stays
     var id = hit.id;
     if (id >= B.COAL && id <= B.DIAMOND) { startOreQuestion(hit, id); return; }
+    if (id === B.PEDESTAL) {
+      var bp = findBlueprintAt(hit.x, hit.y, hit.z);
+      if (bp) {
+        var built = blueprintBuiltCount(bp);
+        if (built >= bp.layers.length) {
+          spawnParticles(hit.x + 0.5, hit.y + 1.2, hit.z + 0.5, B.GLOWSTONE, 10);
+          showToast(bp.emoji + ' ' + bp.name + ' ist fertig! 🎉', 'Supergebaut!', 'Baue weiter oder starte eine neue Insel.');
+          return;
+        }
+        startQuestion({ kind: 'blueprint', bp: bp, layer: built });
+        return;
+      }
+      return; // pedestal without a plan (should not happen) — it stays
+    }
     setBlockWithEdit(hit.x, hit.y, hit.z, B.AIR);
     spawnParticles(hit.x + 0.5, hit.y + 0.5, hit.z + 0.5, id, 10);
     addToInventory(id, 1);
@@ -1260,6 +1501,7 @@
   PARTICLE_COLORS[B.IRON] = 0xd78d59;
   PARTICLE_COLORS[B.GOLD] = 0xf7d23e;
   PARTICLE_COLORS[B.DIAMOND] = 0x5fe3d7;
+  PARTICLE_COLORS[B.PEDESTAL] = 0x5fe3d7;
 
   function initParticles() {
     for (var key in PARTICLE_COLORS) {
@@ -1728,19 +1970,35 @@
           renderHotbar();
         }
       }
+    } else if (ctx.kind === 'blueprint') {
+      stampBlueprintLayer(ctx.bp, ctx.layer);
+      if (blueprintBuiltCount(ctx.bp) >= ctx.bp.layers.length) {
+        showToast(ctx.bp.emoji + ' ' + ctx.bp.name + ' ist fertig! 🎉', 'Supergebaut!', 'Baue weiter oder starte eine neue Insel.');
+      }
     }
   }
 
-  function showFeedback(correct, q) {
-    fbTitle.textContent = correct ? 'Richtig! ⭐' : 'Fast! 💪';
-    fbAnswer.textContent = 'Richtig ist: ' + q.options[q.correctLane];
-    fbHint.textContent = q.hint ? q.hint : '';
+  function showToast(title, answer, hint, onHide) {
+    fbTitle.textContent = title;
+    fbAnswer.textContent = answer || '';
+    fbHint.textContent = hint || '';
     feedbackCard.classList.remove('hidden');
     if (feedbackTimer) clearTimeout(feedbackTimer);
     feedbackTimer = setTimeout(function () {
       feedbackCard.classList.add('hidden');
-      if (activeQuestion && activeQuestion.phase === 'feedback') activeQuestion = null;
+      if (onHide) onHide();
     }, 1800);
+  }
+
+  function showFeedback(correct, q) {
+    showToast(
+      correct ? 'Richtig! ⭐' : 'Fast! 💪',
+      'Richtig ist: ' + q.options[q.correctLane],
+      q.hint ? q.hint : '',
+      function () {
+        if (activeQuestion && activeQuestion.phase === 'feedback') activeQuestion = null;
+      }
+    );
   }
 
   function gameOver(title) {
@@ -2009,6 +2267,25 @@
       getBlock: function (x, y, z) { return getBlock(x, y, z); },
       chooseBundle: function (i) { chooseBundle(i); },
       selectSlot: function (i) { selectedSlot = i; renderHotbar(); },
+      blueprintInfo: function () {
+        return blueprints.map(function (bp) {
+          return {
+            key: bp.key, name: bp.name, emoji: bp.emoji,
+            pos: { x: bp.pos.x, y: bp.pos.y, z: bp.pos.z },
+            layerCount: bp.layers.length,
+            built: blueprintBuiltCount(bp),
+            layerMarkers: bp.layers.map(function (l) {
+              return l.cells.length ? [l.cells[0][0], l.cells[0][1], l.cells[0][2]] : null;
+            })
+          };
+        });
+      },
+      startBlueprintQuestion: function (key) {
+        var bp = findBlueprint(key);
+        if (!bp) return false;
+        mineTarget({ x: bp.pos.x, y: bp.pos.y, z: bp.pos.z, id: B.PEDESTAL, px: bp.pos.x, py: bp.pos.y + 1, pz: bp.pos.z });
+        return true;
+      },
       placeEmptyRefill: function () { showRefillPill(); return !refillPillEl.classList.contains('hidden'); },
       tapRefill: function () { startRefillQuestion(); }
     }

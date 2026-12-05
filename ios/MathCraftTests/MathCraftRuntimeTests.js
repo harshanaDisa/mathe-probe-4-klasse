@@ -13,7 +13,7 @@ const gameScript = fs.readFileSync(
 const B = {
   AIR: 0, GRASS: 1, DIRT: 2, STONE: 3, WOOD: 4, LEAVES: 5, SAND: 6,
   WATER: 7, PLANK: 8, BRICK: 9, GLASS: 10, GLOWSTONE: 11,
-  COAL: 12, IRON: 13, GOLD: 14, DIAMOND: 15
+  COAL: 12, IRON: 13, GOLD: 14, DIAMOND: 15, PEDESTAL: 16
 };
 
 function createClassList(initialClasses = []) {
@@ -624,4 +624,81 @@ test('a trigger with an empty queue waits for questions and auto-opens — never
   runtime.window.MathCraft.enqueueQuestions([makeQuestion()]);
   assert.equal(runtime.elements.get('questionOverlay').classList.contains('hidden'), false, 'auto-opened');
   assert.equal(runtime.window.MathCraft._test.state().queueLength, 0);
+});
+
+test('blueprint pedestals: plans exist, one question stamps one layer', () => {
+  const runtime = createRuntime();
+  const plans = runtime.window.MathCraft._test.blueprintInfo();
+  assert.ok(plans.length >= 2, 'at least 2 blueprints');
+  assert.ok(plans.length <= 3, 'at most 3 blueprints');
+  for (const p of plans) {
+    assert.equal(p.built, 0, 'nothing built yet — ' + JSON.stringify(p));
+    assert.ok(p.layerCount >= 3 && p.layerCount <= 5, 'layer count in range');
+    assert.equal(
+      runtime.window.MathCraft._test.getBlock(p.pos.x, p.pos.y, p.pos.z),
+      B.PEDESTAL,
+      'pedestal block at plan pos'
+    );
+  }
+  // pedestals are visible surface targets (compass/beacon)
+  const targets = runtime.window.MathCraft._test.surfaceTargets();
+  assert.ok(targets.some((t) => t.kind === 'plan'), 'pedestals are surface targets');
+
+  // tap the first pedestal → 1 question → correct → layer 0 stamped
+  const first = plans[0];
+  runtime.window.MathCraft.enqueueQuestions([makeQuestion()]);
+  runtime.window.MathCraft._test.startBlueprintQuestion(first.key);
+  assert.equal(runtime.window.MathCraft._test.state().queueLength, 0, 'question pulled');
+  assert.equal(runtime.elements.get('questionOverlay').classList.contains('hidden'), false);
+  runtime.elements.get('ans1').click();
+  runtime.advanceFrames(130); // let the feedback timer close the question
+
+  const result = runtime.messages.find((m) => m.type === 'mathResult');
+  assert.ok(result, 'mathResult sent');
+  assert.equal(result.correct, true);
+  assert.equal(result.source, 'blueprint');
+
+  const after = runtime.window.MathCraft._test.blueprintInfo();
+  const fp = after.find((p) => p.key === first.key);
+  assert.equal(fp.built, 1, 'layer 0 stamped');
+  const marker = fp.layerMarkers[0];
+  assert.notEqual(
+    runtime.window.MathCraft._test.getBlock(marker[0], marker[1], marker[2]),
+    B.AIR,
+    'marker block placed'
+  );
+
+  // second tap stamps the next layer
+  runtime.window.MathCraft.enqueueQuestions([makeQuestion()]);
+  runtime.window.MathCraft._test.startBlueprintQuestion(first.key);
+  runtime.elements.get('ans1').click();
+  runtime.advanceFrames(130);
+  assert.equal(
+    runtime.window.MathCraft._test.blueprintInfo().find((p) => p.key === first.key).built,
+    2,
+    'layer 1 stamped'
+  );
+});
+
+test('a completed blueprint offers no further question', () => {
+  const runtime = createRuntime();
+  const plans = runtime.window.MathCraft._test.blueprintInfo();
+  const first = plans[0];
+  // stamp every layer of the first plan
+  for (let i = 0; i < first.layerCount; i += 1) {
+    runtime.window.MathCraft.enqueueQuestions([makeQuestion()]);
+    runtime.window.MathCraft._test.startBlueprintQuestion(first.key);
+    runtime.elements.get('ans1').click();
+    runtime.advanceFrames(130); // feedback timer closes the question
+  }
+  assert.equal(
+    runtime.window.MathCraft._test.blueprintInfo().find((p) => p.key === first.key).built,
+    first.layerCount,
+    'all layers stamped'
+  );
+  // tapping the finished pedestal again → friendly toast, no question, queue untouched
+  runtime.window.MathCraft._test.startBlueprintQuestion(first.key);
+  assert.equal(runtime.window.MathCraft._test.state().queueLength, 0, 'no question consumed');
+  assert.equal(runtime.elements.get('questionOverlay').classList.contains('hidden'), true, 'no prompt opened');
+  assert.equal(runtime.elements.get('feedbackCard').classList.contains('hidden'), false, 'toast shown');
 });
