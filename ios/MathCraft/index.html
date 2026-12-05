@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>MatheCraft</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #78c8ff;
+    font-family: -apple-system, "SF Pro Rounded", "Helvetica Neue", sans-serif;
+    touch-action: none; overscroll-behavior: none;
+    -webkit-user-select: none; user-select: none;
+  }
+  #gl, #gl canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+  /* ---------- Touch zones ---------- */
+  #joyZone { position: fixed; left: 0; top: 0; bottom: 130px; width: 45%; z-index: 4; }
+  #lookZone { position: fixed; right: 0; top: 0; bottom: 130px; width: 55%; z-index: 4; }
+  #joyBase {
+    position: fixed; width: 120px; height: 120px; border-radius: 50%;
+    background: rgba(10, 16, 50, 0.35); border: 3px solid rgba(255,255,255,0.65);
+    z-index: 6; display: none; pointer-events: none;
+    transform: translate(-50%, -50%);
+  }
+  #joyKnob {
+    position: fixed; width: 56px; height: 56px; border-radius: 50%;
+    background: rgba(255,255,255,0.85); border: 3px solid #2b6fd4;
+    z-index: 7; display: none; pointer-events: none;
+    transform: translate(-50%, -50%);
+  }
+
+  /* ---------- HUD (top-left) ---------- */
+  #hud {
+    position: fixed; z-index: 8; pointer-events: none;
+    left: calc(12px + env(safe-area-inset-left));
+    top: calc(10px + env(safe-area-inset-top));
+    max-width: 62%;
+  }
+  .hudCard {
+    background: rgba(10, 16, 50, 0.82); border: 2px solid rgba(255,255,255,0.35);
+    border-radius: 14px; padding: 8px 12px; color: #fff;
+    display: inline-block;
+  }
+  #modeLine { font-size: 14px; font-weight: 800; letter-spacing: 0.3px; }
+  #statLine { font-size: 15px; font-weight: 700; margin-top: 3px; }
+  #heartsLine { font-size: 16px; margin-top: 2px; letter-spacing: 2px; }
+
+  /* ---------- Hotbar ---------- */
+  #hotbar {
+    position: fixed; z-index: 9;
+    left: 50%; transform: translateX(-50%);
+    bottom: calc(8px + env(safe-area-inset-bottom));
+    display: flex; gap: 6px;
+  }
+  .slot {
+    width: 52px; height: 52px; border-radius: 10px;
+    background: rgba(10, 16, 50, 0.72); border: 2px solid rgba(255,255,255,0.4);
+    position: relative; display: flex; align-items: center; justify-content: center;
+  }
+  .slot.sel { border-color: #ffea00; box-shadow: 0 0 10px rgba(255,234,0,0.7); }
+  .slot canvas { width: 34px; height: 34px; image-rendering: pixelated; }
+  .slot .cnt {
+    position: absolute; right: 3px; bottom: 1px;
+    font-size: 12px; font-weight: 800; color: #fff;
+    text-shadow: 0 1px 2px #000;
+  }
+  .slot .key {
+    position: absolute; left: 3px; top: 1px;
+    font-size: 10px; font-weight: 700; color: rgba(255,255,255,0.75);
+  }
+
+  /* ---------- Action buttons (bottom-right) ---------- */
+  #actionBtns {
+    position: fixed; z-index: 9;
+    right: calc(12px + env(safe-area-inset-right));
+    bottom: calc(70px + env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; gap: 10px; align-items: flex-end;
+  }
+  .actBtn {
+    min-width: 92px; padding: 12px 16px; border-radius: 16px;
+    background: rgba(10, 16, 50, 0.55); border: 2px solid rgba(255,255,255,0.55);
+    color: #fff; font-size: 16px; font-weight: 800;
+  }
+  .actBtn:active { background: rgba(43, 111, 212, 0.75); }
+  .actBtn.small { min-width: 56px; padding: 8px 12px; font-size: 14px; }
+
+  /* ---------- Question overlay ---------- */
+  #questionOverlay {
+    position: fixed; z-index: 12; pointer-events: none;
+    left: 50%; transform: translateX(-50%);
+    top: calc(64px + env(safe-area-inset-top));
+    width: min(92%, 640px);
+  }
+  #questionOverlay.hidden { display: none; }
+  #qCard {
+    background: rgba(10, 16, 50, 0.92); border: 3px solid #ffea00;
+    border-radius: 18px; padding: 12px 16px; color: #fff; pointer-events: auto;
+  }
+  #qTopic { font-size: 14px; font-weight: 800; color: #9fe8ff; }
+  #qPrompt { font-size: 22px; font-weight: 800; margin-top: 4px; line-height: 1.3; }
+  #qCards { display: flex; gap: 10px; margin-top: 10px; }
+  .ansCard {
+    flex: 1; border-radius: 14px; padding: 12px 6px; text-align: center;
+    color: #fff; font-weight: 800; border: 3px solid rgba(255,255,255,0.7);
+  }
+  .ansCard .num { font-size: 13px; opacity: 0.9; }
+  .ansCard .val { font-size: 19px; margin-top: 2px; line-height: 1.2; }
+  #ans0 { background: #d4453a; }
+  #ans1 { background: #2b6fd4; }
+  #ans2 { background: #3d9432; }
+  .ansCard:active { filter: brightness(1.3); }
+
+  /* ---------- Feedback card ---------- */
+  #feedbackCard {
+    position: fixed; z-index: 13; left: 50%; top: 42%;
+    transform: translate(-50%, -50%);
+    width: min(88%, 560px);
+    background: rgba(10, 16, 50, 0.95); border: 3px solid #ffea00;
+    border-radius: 18px; padding: 16px; color: #fff; text-align: center;
+    pointer-events: none;
+  }
+  #feedbackCard.hidden { display: none; }
+  #fbTitle { font-size: 20px; font-weight: 800; }
+  #fbAnswer { font-size: 24px; font-weight: 800; margin-top: 6px; color: #9fe8ff; }
+  #fbHint { font-size: 15px; margin-top: 6px; opacity: 0.9; }
+
+  /* ---------- Overlays ---------- */
+  .overlay {
+    position: fixed; inset: 0; z-index: 20;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(4, 8, 24, 0.62);
+  }
+  .overlay.hidden { display: none; }
+  .panel {
+    background: rgba(16, 24, 64, 0.96); border: 3px solid rgba(255,255,255,0.5);
+    border-radius: 22px; padding: 22px 26px; color: #fff; text-align: center;
+    width: min(88%, 560px);
+  }
+  .panel h1 { font-size: 26px; }
+  .panel .subtitle { font-size: 15px; margin-top: 6px; opacity: 0.9; }
+  .modeRow { display: flex; gap: 10px; margin-top: 16px; }
+  .modeBtn {
+    flex: 1; border-radius: 14px; padding: 12px 8px; font-size: 15px; font-weight: 800;
+    background: rgba(255,255,255,0.12); border: 3px solid rgba(255,255,255,0.4); color: #fff;
+  }
+  .modeBtn.sel { border-color: #ffea00; background: rgba(255, 234, 0, 0.18); }
+  .bigBtn {
+    margin-top: 18px; padding: 14px 34px; border-radius: 18px;
+    background: #2b6fd4; border: 3px solid #9fe8ff; color: #fff;
+    font-size: 20px; font-weight: 800;
+  }
+  .bigBtn:active { filter: brightness(1.25); }
+  #overStats { font-size: 16px; margin-top: 10px; line-height: 1.5; }
+
+  /* ---------- High contrast ---------- */
+  body.hc .hudCard, body.hc #qCard, body.hc .panel, body.hc #feedbackCard {
+    background: #000; border-color: #ffea00;
+  }
+  body.hc .slot { background: #000; border-color: #ffea00; }
+  body.hc .actBtn { background: #000; border-color: #ffea00; }
+  body.hc #ans0 { background: #b00000; }
+  body.hc #ans1 { background: #0043d4; }
+  body.hc #ans2 { background: #007200; }
+</style>
+</head>
+<body>
+  <div id="gl"></div>
+
+  <div id="joyZone"></div>
+  <div id="lookZone"></div>
+  <div id="joyBase"></div>
+  <div id="joyKnob"></div>
+
+  <div id="hud">
+    <div class="hudCard">
+      <div id="modeLine">⛏ MatheCraft</div>
+      <div id="statLine">⭐ 0 · 🔥 0 · Punkte 0</div>
+      <div id="heartsLine">❤️❤️❤️</div>
+    </div>
+  </div>
+
+  <div id="hotbar"></div>
+
+  <div id="actionBtns">
+    <button class="actBtn" id="mineBtn">⛏ Abbauen</button>
+    <button class="actBtn" id="placeBtn">🧱 Bauen</button>
+    <button class="actBtn" id="jumpBtn">⬆ Springen</button>
+    <button class="actBtn small" id="viewBtn">👤</button>
+    <button class="actBtn small" id="pauseBtn">⏸</button>
+  </div>
+
+  <div id="questionOverlay" class="hidden">
+    <div id="qCard">
+      <div id="qTopic">🧮 Mathe</div>
+      <div id="qPrompt">?</div>
+      <div id="qCards">
+        <button class="ansCard" id="ans0"><div class="num">1</div><div class="val">?</div></button>
+        <button class="ansCard" id="ans1"><div class="num">2</div><div class="val">?</div></button>
+        <button class="ansCard" id="ans2"><div class="num">3</div><div class="val">?</div></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="feedbackCard" class="hidden">
+    <div id="fbTitle">❌ Fast!</div>
+    <div id="fbAnswer">Richtig wäre: ?</div>
+    <div id="fbHint"></div>
+  </div>
+
+  <div class="overlay" id="startOverlay">
+    <div class="panel">
+      <h1>⛏ MatheCraft</h1>
+      <div class="subtitle" id="startName">Baue, erkunde und löse Mathe-Aufgaben, um seltene Blöcke zu sammeln!</div>
+      <div class="modeRow">
+        <button class="modeBtn sel" id="modeKreativ">🎨 Kreativ-Mathe</button>
+        <button class="modeBtn" id="modeAbenteuer">⚔️ Abenteuer</button>
+      </div>
+      <button class="bigBtn" id="startBtn">▶ Start</button>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="pauseOverlay">
+    <div class="panel">
+      <h1>⏸ Pause</h1>
+      <div class="subtitle">Deine Welt bleibt gespeichert.</div>
+      <button class="bigBtn" id="resumeBtn">▶ Weiter</button>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="overOverlay">
+    <div class="panel">
+      <h1 id="overTitle">🏁 Ende!</h1>
+      <div id="overStats"></div>
+      <button class="bigBtn" id="againBtn">↻ Nochmal</button>
+    </div>
+  </div>
+
+  <script src="three.min.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

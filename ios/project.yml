@@ -17,6 +17,8 @@ targets:
       - path: MatheprobeTrainer
       - path: MathRunner
         type: folder
+      - path: MathCraft
+        type: folder
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.chanuk.mathe.ios

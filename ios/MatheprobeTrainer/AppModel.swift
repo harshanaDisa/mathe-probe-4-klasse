@@ -356,6 +356,77 @@ final class AppModel: ObservableObject {
         statsVersion += 1
     }
 
+    // MARK: MatheCraft (Three.js mining & building)
+
+    /// Weak handle on the craft coordinator so the game picker can flush
+    /// the world save before the WebView is torn down.
+    weak var craftCoordinator: MathCraftCoordinator?
+
+    /// Personal best score of the active child in MatheCraft.
+    var craftHighScore: Int {
+        profileStore.craftHighScore(for: activeProfile.id)
+    }
+
+    /// Cumulative MatheCraft statistics of the active child.
+    var craftStats: CraftStats {
+        profileStore.craftStats(for: activeProfile.id)
+    }
+
+    /// Records one answered ore question: stats, per-task time, stars,
+    /// daily goal, streak and sound — exactly like the runner flow.
+    func recordCraftAnswer(topicId: String, correct: Bool, seconds: Int,
+                           streak: Int, oreTier: Int) {
+        guard let topic = Topic(rawValue: topicId) else { return }
+        rollDayIfNeeded()
+        let clamped = min(3600, max(0, seconds))
+        store.record(topic: topic, correct: correct, streak: streak)
+        store.recordTaskTime(topic: topic, seconds: clamped)
+        if correct { addStar(1) }
+        bumpTasksToday()
+        let profile = activeProfile
+        if correct {
+            SoundEffects.shared.correct(soundEnabled: profile.soundEnabled,
+                                        hapticsEnabled: profile.hapticsEnabled)
+        } else {
+            SoundEffects.shared.incorrect(soundEnabled: profile.soundEnabled,
+                                          hapticsEnabled: profile.hapticsEnabled)
+        }
+    }
+
+    /// End of a craft session: high score, cumulative stats, bonus stars
+    /// for ≥3 solved ores, badges and dashboard refresh.
+    func recordCraftSession(score: Int, oresSolved: Int, totalPrompts: Int,
+                            bestStreak: Int, blocksMined: Int, blocksPlaced: Int) {
+        if score > craftHighScore {
+            profileStore.saveCraftHighScore(score, for: activeProfile.id)
+        }
+        var cs = profileStore.craftStats(for: activeProfile.id)
+        cs.totalSessions += 1
+        cs.totalOresSolved += max(0, oresSolved)
+        cs.totalBlocksMined += max(0, blocksMined)
+        cs.totalBlocksPlaced += max(0, blocksPlaced)
+        cs.totalScore += max(0, score)
+        cs.bestStreak = max(cs.bestStreak, max(0, bestStreak))
+        profileStore.saveCraftStats(cs, for: activeProfile.id)
+        if oresSolved >= 3 {
+            addStar(2)
+            SoundEffects.shared.celebration(soundEnabled: activeProfile.soundEnabled,
+                                            hapticsEnabled: activeProfile.hapticsEnabled)
+        }
+        evaluateBadges()
+        statsVersion += 1
+    }
+
+    /// Persist the compact world save (seed + edits + inventory + position)
+    /// sent by game.js (`saveWorld` message). `profileId` defaults to the
+    /// active child but can target the previous child during a profile switch.
+    func saveCraftWorld(seed: Int, edits: [String: Int], inventory: [CraftSlot],
+                        playerPos: CraftPlayerPos, profileId: UUID? = nil) {
+        let world = CraftWorldSave(seed: seed, edits: edits,
+                                   inventory: inventory, playerPos: playerPos)
+        CraftWorldStore.save(world, profileId: profileId ?? activeProfile.id)
+    }
+
     // MARK: Profile management
 
     func switchProfile(_ profile: UserProfile) {

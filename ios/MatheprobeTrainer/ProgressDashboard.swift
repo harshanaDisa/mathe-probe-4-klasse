@@ -29,6 +29,7 @@ struct MyProgressView: View {
                     }
                     badgesShelf
                     spielStatsCard
+                    craftStatsCard
                     exportSection
                     resetSection
                 }
@@ -95,6 +96,10 @@ struct MyProgressView: View {
                 model.profileStore.runnerHighScore(for: id)
             } runnerStatsFor: { id in
                 model.profileStore.runnerStats(for: id)
+            } craftHighScoreFor: { id in
+                model.profileStore.craftHighScore(for: id)
+            } craftStatsFor: { id in
+                model.profileStore.craftStats(for: id)
             }
             exportFile = ExportFile(url: try ProgressExporter.writeJSON(doc))
             exportError = nil
@@ -143,6 +148,50 @@ struct MyProgressView: View {
             Text(value)
                 .font(.subheadline.weight(.bold))
                 .foregroundStyle(KidPalette.grape)
+        }
+    }
+
+    /// Cumulative MatheCraft (mining & building) statistics of the child.
+    private var craftStatsCard: some View {
+        let cs = model.craftStats
+        let high = model.craftHighScore
+        return VStack(alignment: .leading, spacing: 10) {
+            Label("Mein Bau", systemImage: "cube.fill")
+                .font(.headline)
+                .foregroundStyle(KidPalette.mint)
+            if cs.totalSessions == 0 {
+                Text("Noch keine MatheCraft-Runde gespielt. Im Spiel-Tab mine und baue du die Insel!")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } else {
+                VStack(spacing: 7) {
+                    craftStatRow("🏆", "Rekord", "\(high)")
+                    craftStatRow("⛏️", "Sitzungen", "\(cs.totalSessions)")
+                    craftStatRow("💎", "Erze gelöst", "\(cs.totalOresSolved)")
+                    craftStatRow("🧱", "Blöcke abgebaut", "\(cs.totalBlocksMined)")
+                    craftStatRow("🏗️", "Blöcke gesetzt", "\(cs.totalBlocksPlaced)")
+                    craftStatRow("🔥", "Beste Serie", "\(cs.bestStreak)")
+                }
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(KidPalette.card)
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .strokeBorder(KidPalette.mint.opacity(0.5), lineWidth: KidThemeConfig.outlineWidth)
+        )
+    }
+
+    private func craftStatRow(_ emoji: String, _ label: String, _ value: String) -> some View {
+        HStack {
+            Text("\(emoji) \(label)")
+                .font(.subheadline)
+            Spacer()
+            Text(value)
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(KidPalette.mint)
         }
     }
 

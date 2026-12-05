@@ -1,0 +1,538 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const test = require('node:test');
+
+const gameScript = fs.readFileSync(
+  path.join(__dirname, '..', 'MathCraft', 'game.js'),
+  'utf8'
+);
+
+// Block ids used across the tests (mirror of B in game.js)
+const B = {
+  AIR: 0, GRASS: 1, DIRT: 2, STONE: 3, WOOD: 4, LEAVES: 5, SAND: 6,
+  WATER: 7, PLANK: 8, BRICK: 9, GLASS: 10, GLOWSTONE: 11,
+  COAL: 12, IRON: 13, GOLD: 14, DIAMOND: 15
+};
+
+function createClassList(initialClasses = []) {
+  const classes = new Set(initialClasses);
+  return {
+    add(name) {
+      classes.add(name);
+    },
+    remove(name) {
+      classes.delete(name);
+    },
+    toggle(name, force) {
+      const shouldAdd = force === undefined ? !classes.has(name) : force;
+      if (shouldAdd) {
+        classes.add(name);
+      } else {
+        classes.delete(name);
+      }
+      return shouldAdd;
+    },
+    contains(name) {
+      return classes.has(name);
+    }
+  };
+}
+
+// Overlays that start hidden in index.html
+const HIDDEN_AT_BOOT = new Set([
+  'pauseOverlay', 'overOverlay', 'questionOverlay', 'feedbackCard'
+]);
+
+function createElement(id) {
+  const handlers = new Map();
+  const queryCache = new Map();
+  const element = {
+    id,
+    textContent: '',
+    innerHTML: '',
+    style: {},
+    className: '',
+    width: 0,
+    height: 0,
+    classList: createClassList(HIDDEN_AT_BOOT.has(id) ? ['hidden'] : []),
+    children: [],
+    appendChild(child) {
+      this.children.push(child);
+      return child;
+    },
+    addEventListener(name, handler) {
+      handlers.set(name, handler);
+    },
+    querySelector(selector) {
+      if (!queryCache.has(selector)) {
+        queryCache.set(selector, { textContent: '' });
+      }
+      return queryCache.get(selector);
+    },
+    getContext() {
+      return createCanvasContext();
+    },
+    click() {
+      const handler = handlers.get('click');
+      if (handler) {
+        handler({ preventDefault() {}, stopPropagation() {} });
+      }
+    }
+  };
+  return element;
+}
+
+function createCanvasContext() {
+  return {
+    fillStyle: '',
+    strokeStyle: '',
+    lineWidth: 1,
+    font: '',
+    textAlign: '',
+    textBaseline: '',
+    imageSmoothingEnabled: true,
+    fillRect() {},
+    strokeRect() {},
+    clearRect() {},
+    drawImage() {},
+    fillText() {},
+    beginPath() {},
+    moveTo() {},
+    lineTo() {},
+    closePath() {},
+    fill() {},
+    stroke() {}
+  };
+}
+
+function createThreeStub() {
+  class Vector {
+    constructor(x = 0, y = 0, z = 0) {
+      this.set(x, y, z);
+    }
+    set(x, y, z) {
+      this.x = x;
+      this.y = y;
+      this.z = z;
+      return this;
+    }
+  }
+
+  class Node {
+    constructor() {
+      this.position = new Vector();
+      this.rotation = new Vector();
+      this.scale = new Vector(1, 1, 1);
+      this.visible = true;
+      this.children = [];
+    }
+    add(...children) {
+      this.children.push(...children);
+    }
+    remove(child) {
+      const index = this.children.indexOf(child);
+      if (index >= 0) this.children.splice(index, 1);
+    }
+    lookAt() {}
+  }
+
+  class Color {
+    constructor(value) {
+      this.value = value;
+    }
+    set(value) {
+      this.value = value;
+      return this;
+    }
+    setHex(value) {
+      this.value = value;
+      return this;
+    }
+  }
+
+  class Material {
+    constructor(options = {}) {
+      this.color = new Color().set(options.color);
+      this.map = options.map || null;
+    }
+    dispose() {}
+  }
+
+  class Geometry {
+    setAttribute() {}
+    setIndex() {}
+    computeBoundingSphere() {}
+    dispose() {}
+  }
+
+  class Mesh extends Node {
+    constructor(geometry, material) {
+      super();
+      this.geometry = geometry;
+      this.material = material;
+    }
+  }
+
+  class Sprite extends Node {
+    constructor(material) {
+      super();
+      this.material = material;
+    }
+  }
+
+  class Renderer {
+    constructor() {
+      this.domElement = {};
+    }
+    setPixelRatio() {}
+    setSize() {}
+    render() {}
+  }
+
+  class Camera extends Node {
+    updateProjectionMatrix() {}
+  }
+
+  class Scene extends Node {
+    constructor() {
+      super();
+      this.background = null;
+      this.fog = null;
+    }
+  }
+
+  return {
+    REVISION: '149',
+    NearestFilter: 1003,
+    Scene,
+    Color,
+    Fog: class {
+      constructor(color, near, far) {
+        this.color = color;
+        this.near = near;
+        this.far = far;
+      }
+    },
+    PerspectiveCamera: Camera,
+    WebGLRenderer: Renderer,
+    HemisphereLight: Node,
+    DirectionalLight: Node,
+    Mesh,
+    Group: Node,
+    Sprite,
+    LineSegments: Mesh,
+    Vector3: Vector,
+    CanvasTexture: class {
+      constructor(image) {
+        this.image = image;
+        this.needsUpdate = false;
+      }
+      dispose() {}
+    },
+    BufferAttribute: class {
+      constructor(array, itemSize) {
+        this.array = array;
+        this.itemSize = itemSize;
+      }
+    },
+    BoxGeometry: Geometry,
+    EdgesGeometry: Geometry,
+    BufferGeometry: Geometry,
+    MeshLambertMaterial: Material,
+    MeshBasicMaterial: Material,
+    LineBasicMaterial: Material,
+    SpriteMaterial: Material
+  };
+}
+
+function createRuntime() {
+  let now = 0;
+  let nextFrame = null;
+  let timeoutID = 0;
+  const timeouts = new Map();
+  const messages = [];
+  const elements = new Map();
+  const windowListeners = new Map();
+  const body = createElement('body');
+  const document = {
+    body,
+    hidden: false,
+    getElementById(id) {
+      if (!elements.has(id)) {
+        elements.set(id, createElement(id));
+      }
+      return elements.get(id);
+    },
+    createElement(tag) {
+      return createElement(tag);
+    },
+    querySelectorAll() {
+      return [];
+    },
+    addEventListener() {}
+  };
+  const window = {
+    innerWidth: 1024,
+    innerHeight: 768,
+    devicePixelRatio: 1,
+    addEventListener(name, handler) {
+      windowListeners.set(name, handler);
+    },
+    webkit: {
+      messageHandlers: {
+        mathCraft: {
+          postMessage(message) {
+            messages.push({
+              ...message,
+              mathCraftExposed: typeof window.MathCraft === 'object'
+            });
+          }
+        }
+      }
+    }
+  };
+
+  const context = vm.createContext({
+    THREE: createThreeStub(),
+    window,
+    document,
+    performance: { now: () => now },
+    requestAnimationFrame(callback) {
+      nextFrame = callback;
+      return 1;
+    },
+    setTimeout(fn, ms) {
+      timeoutID += 1;
+      timeouts.set(timeoutID, { fn, due: now + (ms || 0) });
+      return timeoutID;
+    },
+    clearTimeout(id) {
+      timeouts.delete(id);
+    },
+    console: { log() {} }
+  });
+  // Deterministic gameplay: reward pool picks GLOWSTONE (+6), etc.
+  vm.runInContext('Math.random = function () { return 0.5; };', context);
+  vm.runInContext(gameScript, context, { filename: 'game.js' });
+
+  function runDueTimeouts() {
+    for (const [id, entry] of [...timeouts.entries()]) {
+      if (entry.due <= now) {
+        timeouts.delete(id);
+        entry.fn();
+      }
+    }
+  }
+
+  return {
+    messages,
+    elements,
+    window,
+    body,
+    advanceFrames(count) {
+      for (let i = 0; i < count; i += 1) {
+        assert.equal(typeof nextFrame, 'function', 'animation frame should be scheduled');
+        const frame = nextFrame;
+        nextFrame = null;
+        now += 1000 / 60;
+        frame(now);
+        runDueTimeouts();
+      }
+    }
+  };
+}
+
+function makeQuestion(overrides = {}) {
+  return Object.assign({
+    id: 'q1',
+    topicId: 'zerlegen',
+    topicTitle: 'Zahlen zerlegen',
+    topicEmoji: '🧩',
+    prompt: 'Setze 458 000 richtig zusammen!',
+    options: ['40 000 + 5 000 + 800', '400 000 + 50 000 + 8 000', '4 000 + 500 + 80'],
+    correctLane: 1,
+    hint: '4 = Hunderttausender, 5 = Zehntausender, 8 = Tausender.'
+  }, overrides);
+}
+
+const ORE_HIT = { x: 5, y: 2, z: 5, id: B.COAL, px: 5, py: 3, pz: 5 };
+
+test('boots, exposes bridge API and test hook, and sends ready', () => {
+  const runtime = createRuntime();
+
+  for (const name of ['configure', 'enqueueQuestions', 'setTopicReset', 'setPaused', 'flushSave', 'resetWorld']) {
+    assert.equal(typeof runtime.window.MathCraft[name], 'function', `MathCraft.${name} should be a function`);
+  }
+  assert.equal(typeof runtime.window.MathCraft._test, 'object', 'MathCraft._test hook present');
+  assert.ok(runtime.messages.some((message) =>
+    message.type === 'ready' && message.mathCraftExposed
+  ));
+  // Hotbar built with 8 slots
+  assert.equal(runtime.elements.get('hotbar').children.length, 8);
+});
+
+test('pause lifecycle shows overlay, flushes the world save, and resumes', () => {
+  const runtime = createRuntime();
+  const pauseOverlay = runtime.elements.get('pauseOverlay');
+
+  runtime.window.MathCraft.setPaused(true);
+  assert.equal(pauseOverlay.classList.contains('hidden'), false, 'pause overlay visible');
+  assert.equal(runtime.body.classList.contains('paused'), true);
+  assert.ok(runtime.messages.some((message) => message.type === 'saveWorld'), 'pause flushes save');
+
+  runtime.window.MathCraft.setPaused(false);
+  assert.equal(pauseOverlay.classList.contains('hidden'), true);
+  assert.equal(runtime.body.classList.contains('paused'), false);
+});
+
+test('saved world round-trips through configure and flushSave', () => {
+  const runtime = createRuntime();
+  const savedInventory = [];
+  for (let i = 0; i < 8; i += 1) savedInventory.push({ id: B.AIR, count: 0 });
+  savedInventory[0] = { id: B.PLANK, count: 5 };
+  savedInventory[1] = { id: B.BRICK, count: 3 };
+
+  runtime.window.MathCraft.configure({
+    name: 'Chanuk',
+    accentHex: '#2b6fd4',
+    highContrast: false,
+    highScore: 250,
+    savedWorld: {
+      seed: 777,
+      edits: { '5,2,5': B.PLANK, '6,3,6': B.BRICK },
+      inventory: savedInventory,
+      playerPos: { x: 10, y: 5, z: 10 }
+    }
+  });
+
+  runtime.window.MathCraft.flushSave();
+  const save = runtime.messages.filter((message) => message.type === 'saveWorld').pop();
+  assert.ok(save, 'flushSave emits saveWorld');
+  assert.equal(save.seed, 777);
+  assert.equal(save.edits['5,2,5'], B.PLANK);
+  assert.equal(save.edits['6,3,6'], B.BRICK);
+  assert.equal(save.inventory[0].count, 5);
+  assert.equal(save.inventory[1].count, 3);
+  assert.equal(save.playerPos.x, 10);
+  assert.equal(runtime.elements.get('startName').textContent, 'Hallo Chanuk!');
+});
+
+test('correct math ore answer: HUD card, mathResult, ore shattered, reward blocks', () => {
+  const runtime = createRuntime();
+  runtime.window.MathCraft.enqueueQuestions([makeQuestion()]);
+  runtime.elements.get('startBtn').click();
+  runtime.advanceFrames(10);
+
+  const state0 = runtime.window.MathCraft._test.state();
+  assert.equal(state0.running, true);
+  assert.equal(state0.mode, 'kreativ');
+  assert.equal(state0.queueLength, 1, 'question queued, waiting for ore mining');
+
+  runtime.window.MathCraft._test.startOreQuestion(ORE_HIT, B.COAL);
+  assert.equal(runtime.window.MathCraft._test.state().queueLength, 0, 'question pulled from queue');
+  assert.equal(runtime.elements.get('questionOverlay').classList.contains('hidden'), false);
+  assert.match(runtime.elements.get('qPrompt').textContent, /458 000/);
+  // HUD answer card shows the option text
+  assert.equal(runtime.elements.get('ans1').querySelector('.val').textContent, '400 000 + 50 000 + 8 000');
+
+  // answer via the middle HUD card (correctLane = 1)
+  runtime.elements.get('ans1').click();
+
+  const result = runtime.messages.find((message) => message.type === 'mathResult');
+  assert.ok(result, 'mathResult sent');
+  assert.equal(result.correct, true);
+  assert.equal(result.topicId, 'zerlegen');
+  assert.equal(result.oreTier, B.COAL);
+  assert.ok(result.seconds >= 0);
+  assert.ok(runtime.messages.some((message) =>
+    message.type === 'blockEvent' && message.action === 'mine'
+  ));
+
+  const state = runtime.window.MathCraft._test.state();
+  assert.equal(state.oreCorrect, 1);
+  assert.equal(state.score, 100);
+  assert.equal(state.streak, 1);
+  assert.equal(state.blocksMined, 1);
+  assert.equal(runtime.elements.get('feedbackCard').classList.contains('hidden'), false, 'feedback shown');
+  assert.equal(runtime.elements.get('questionOverlay').classList.contains('hidden'), true, 'question closed');
+
+  // ore removed → delta edit; reward: deterministic GLOWSTONE +6 onto slot 3 (8 + 6)
+  runtime.window.MathCraft.flushSave();
+  const save = runtime.messages.filter((message) => message.type === 'saveWorld').pop();
+  assert.equal(save.edits['5,2,5'], B.AIR);
+  assert.equal(save.inventory[3].id, B.GLOWSTONE);
+  assert.equal(save.inventory[3].count, 14);
+});
+
+test('wrong answer keeps the ore, and three wrong answers end the Abenteuer run', () => {
+  const runtime = createRuntime();
+  runtime.window.MathCraft._test.setMode('abenteuer');
+  runtime.elements.get('startBtn').click();
+  runtime.advanceFrames(10);
+
+  const heartsLine = runtime.elements.get('heartsLine');
+  assert.equal(heartsLine.textContent, '❤️❤️❤️');
+
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    runtime.window.MathCraft.enqueueQuestions([makeQuestion()]);
+    runtime.window.MathCraft._test.startOreQuestion(ORE_HIT, B.COAL);
+    // answer lane 0 while correctLane is 1 → wrong
+    runtime.elements.get('ans0').click();
+    runtime.advanceFrames(130); // let the 1.8 s feedback timer expire
+    const state = runtime.window.MathCraft._test.state();
+    if (attempt < 2) {
+      assert.equal(state.hearts, 2 - attempt);
+      assert.equal(state.over, false);
+    } else {
+      assert.equal(state.hearts, 0);
+      assert.equal(state.over, true);
+      assert.equal(state.running, false);
+    }
+  }
+
+  assert.equal(heartsLine.textContent, '🖤🖤🖤');
+  assert.equal(runtime.elements.get('overOverlay').classList.contains('hidden'), false);
+  const summary = runtime.messages.find((message) => message.type === 'sessionSummary');
+  assert.ok(summary, 'sessionSummary on game over');
+  assert.equal(summary.oresSolved, 0);
+  assert.equal(summary.totalPrompts, 3);
+  assert.equal(runtime.messages.some((message) => message.type === 'error'), false);
+});
+
+test('resetWorld generates a fresh island and closes out the old run', () => {
+  const runtime = createRuntime();
+  runtime.window.MathCraft.enqueueQuestions([makeQuestion()]);
+  runtime.elements.get('startBtn').click();
+  runtime.window.MathCraft._test.startOreQuestion(ORE_HIT, B.COAL);
+  runtime.elements.get('ans1').click();
+  runtime.advanceFrames(130);
+
+  runtime.window.MathCraft.resetWorld(4242);
+  const save = runtime.messages.filter((message) => message.type === 'saveWorld').pop();
+  assert.equal(save.seed, 4242);
+  assert.equal(Object.keys(save.edits).length, 0, 'delta map cleared on a new world');
+
+  const state = runtime.window.MathCraft._test.state();
+  assert.equal(state.over, false);
+  assert.equal(state.running, true);
+  assert.equal(state.oreCorrect, 0);
+  assert.equal(state.score, 0);
+  assert.equal(runtime.elements.get('overOverlay').classList.contains('hidden'), true);
+  assert.ok(runtime.messages.some((message) => message.type === 'sessionSummary'), 'old run summarized');
+});
+
+test('480 frames of play stay stable without errors', () => {
+  const runtime = createRuntime();
+  runtime.elements.get('startBtn').click();
+  runtime.window.MathCraft.enqueueQuestions([makeQuestion()]);
+  runtime.advanceFrames(480);
+
+  assert.equal(runtime.messages.some((message) => message.type === 'error'), false);
+  const player = runtime.window.MathCraft._test.player();
+  assert.ok(Number.isFinite(player.x) && Number.isFinite(player.y) && Number.isFinite(player.z));
+  assert.ok(player.x >= 0 && player.x <= 32);
+  assert.ok(player.z >= 0 && player.z <= 32);
+  assert.ok(player.y >= -6, 'player never falls out of the world');
+});

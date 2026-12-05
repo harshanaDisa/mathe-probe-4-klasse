@@ -213,6 +213,7 @@ struct MathRunnerView: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.scenePhase) private var scenePhase
     @Binding var tab: AppTab
+    var onSwitchGame: (() -> Void)? = nil
     @StateObject private var bridge = RunnerBridge()
     @State private var topicFilter: Topic? = nil
 
@@ -286,6 +287,16 @@ struct MathRunnerView: View {
                     .background(KidPalette.coralSoft, in: Circle())
             }
             .accessibilityLabel("Neu starten")
+
+            if let onSwitchGame {
+                Button(action: onSwitchGame) {
+                    Image(systemName: "rectangle.grid.1x2")
+                        .font(.headline)
+                        .padding(8)
+                        .background(KidPalette.skySoft, in: Circle())
+                }
+                .accessibilityLabel("Anderes Spiel")
+            }
         }
         .padding(.horizontal)
         .padding(.vertical, 8)

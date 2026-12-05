@@ -40,7 +40,7 @@ struct RootTabView: View {
                 .tabItem { Label(AppTab.practice.title, systemImage: AppTab.practice.symbol) }
                 .tag(AppTab.practice)
 
-            MathRunnerView(tab: $tab)
+            SpielView(tab: $tab)
                 .tabItem { Label(AppTab.game.title, systemImage: AppTab.game.symbol) }
                 .tag(AppTab.game)
 
