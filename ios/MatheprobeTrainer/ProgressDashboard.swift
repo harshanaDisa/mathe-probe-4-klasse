@@ -4,6 +4,8 @@ import SwiftUI
 struct MyProgressView: View {
     @EnvironmentObject var model: AppModel
     @State private var showParentGate = false
+    @State private var exportFile: ExportFile?
+    @State private var exportError: String?
 
     var body: some View {
         NavigationStack {
@@ -26,6 +28,7 @@ struct MyProgressView: View {
                         topicRow(topic, stats[topic.id] ?? TopicStats())
                     }
                     badgesShelf
+                    exportSection
                     resetSection
                 }
                 .padding(16)
@@ -42,6 +45,54 @@ struct MyProgressView: View {
                     model.resetStats()
                 })
             }
+            .sheet(item: $exportFile) { file in
+                ShareSheet(url: file.url)
+            }
+        }
+    }
+
+    /// Backup: writes all children's progress to a JSON file and opens the
+    /// share sheet (Save to Files, Mail, …). Read-only — no parent gate.
+    private var exportSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label("Sicherung", systemImage: "square.and.arrow.up")
+                .font(.headline)
+                .foregroundStyle(KidPalette.seafoam)
+            Text("Exportiert alle Kinder mit Punkten, Sternen, Serien und Abzeichen als JSON-Datei.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            Button {
+                performExport()
+            } label: {
+                Label("Jetzt exportieren", systemImage: "doc.badge.arrow.up")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(KidPrimaryButtonStyle(tint: KidPalette.seafoam))
+            if let exportError {
+                Text(exportError)
+                    .font(.caption)
+                    .foregroundStyle(KidPalette.coral)
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(KidPalette.card)
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .strokeBorder(KidPalette.seafoam.opacity(0.5), lineWidth: KidThemeConfig.outlineWidth)
+        )
+    }
+
+    private func performExport() {
+        do {
+            let doc = ProgressExporter.document(profiles: model.profiles) { id in
+                model.profileStore.stats(for: id)
+            }
+            exportFile = ExportFile(url: try ProgressExporter.writeJSON(doc))
+            exportError = nil
+        } catch {
+            exportError = "Export fehlgeschlagen: \(error.localizedDescription)"
         }
     }
 
