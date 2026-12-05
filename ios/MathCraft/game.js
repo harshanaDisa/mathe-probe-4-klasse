@@ -98,6 +98,8 @@
   var startOverlay = $('startOverlay'), pauseOverlay = $('pauseOverlay'), overOverlay = $('overOverlay');
   var startNameEl = $('startName'), overTitle = $('overTitle'), overStats = $('overStats');
   var modeKreativBtn = $('modeKreativ'), modeAbenteuerBtn = $('modeAbenteuer');
+  var compassLineEl = $('compassLine');
+  var craftBtnEl = $('craftBtn'), craftPickerEl = $('craftPicker'), refillPillEl = $('refillPill');
 
   // ---------------------------------------------------------------- texture atlas
   var atlasCanvas = null, atlasTexture = null;
@@ -363,6 +365,9 @@
 
     // --- math ores sprinkled into stone ---
     sprinkleOres(rand, 10, 6, 4, 3);
+
+    // --- exposed surface math ores (visible objectives, Pillar A) ---
+    exposeSurfaceOres(rand);
   }
 
   function sprinkleOres(rand, coal, iron, gold, diamond) {
@@ -410,6 +415,206 @@
         markChunkDirty(x, z);
       }
     }
+  }
+
+  // ---------------------------------------------------------------- surface math targets (Pillar A)
+  // Exposed ores (air above) and later blueprint pedestals become visible
+  // objectives: each gets a light beacon, and the HUD compass points to the
+  // nearest one.
+  var surfaceTargets = []; // [{x, y, z, kind: 'ore'|'plan'}]
+  var beaconGroup = null;
+  var beaconBob = [];      // [{obj, baseY, phase}]
+  var beaconPhase = 0;
+  var compassTimer = 0;
+
+  function surfaceY(x, z) {
+    for (var y = WORLD_Y - 1; y >= 0; y--) {
+      if (isSolid(getBlock(x, y, z))) return y;
+    }
+    return -1;
+  }
+
+  function refreshSurfaceTargets() {
+    surfaceTargets = [];
+    for (var z = 0; z < WORLD_Z; z++) {
+      for (var x = 0; x < WORLD_X; x++) {
+        for (var y = WORLD_Y - 1; y >= 1; y--) {
+          var id = getBlock(x, y, z);
+          if (id === B.AIR) continue;
+          if ((id >= B.COAL && id <= B.DIAMOND) && getBlock(x, y + 1, z) === B.AIR) {
+            surfaceTargets.push({ x: x, y: y, z: z, kind: 'ore' });
+          } else if (id === B.PEDESTAL) {
+            surfaceTargets.push({ x: x, y: y, z: z, kind: 'plan' });
+          }
+          break; // only the topmost solid block of this column matters
+        }
+      }
+    }
+  }
+
+  // Expose 4–6 ores directly on the surface so math is visible on frame 1.
+  function exposeSurfaceOres(rand) {
+    var kinds = [B.COAL, B.IRON, B.GOLD, B.DIAMOND];
+    var want = 4 + Math.floor(rand() * 3); // 4..6
+    var placed = 0, guard = 0;
+    while (placed < want && guard < 400) {
+      guard++;
+      var x = 2 + Math.floor(rand() * (WORLD_X - 4));
+      var z = 2 + Math.floor(rand() * (WORLD_Z - 4));
+      var y = surfaceY(x, z);
+      if (y < 1) continue;
+      var top = getBlock(x, y, z);
+      if (top !== B.GRASS && top !== B.STONE && top !== B.SAND) continue;
+      if (getBlock(x, y + 1, z) !== B.AIR) continue; // tree or leaves above
+      setBlockRaw(x, y, z, kinds[Math.floor(rand() * kinds.length)]);
+      markChunkDirty(x, z);
+      placed++;
+    }
+  }
+
+  // Guarantee at least one exposed ore within ~8 blocks of the spawn on fresh
+  // worlds only — restored worlds never magic-respawn mined ore.
+  function guaranteeSpawnOre() {
+    for (var i = 0; i < surfaceTargets.length; i++) {
+      if (surfaceTargets[i].kind !== 'ore') continue;
+      var dx = surfaceTargets[i].x + 0.5 - player.x;
+      var dz = surfaceTargets[i].z + 0.5 - player.z;
+      if (Math.sqrt(dx * dx + dz * dz) <= 8) return;
+    }
+    for (var r = 6; r <= 8; r++) {
+      for (var a = 0; a < 12; a++) {
+        var ang = (a / 12) * Math.PI * 2 + 0.37;
+        var x = Math.round(player.x + Math.cos(ang) * r);
+        var z = Math.round(player.z + Math.sin(ang) * r);
+        if (x < 1 || x >= WORLD_X - 1 || z < 1 || z >= WORLD_Z - 1) continue;
+        var y = surfaceY(x, z);
+        if (y < 1) continue;
+        var top = getBlock(x, y, z);
+        if (top !== B.GRASS && top !== B.STONE && top !== B.SAND) continue;
+        if (getBlock(x, y + 1, z) !== B.AIR) continue;
+        setBlockRaw(x, y, z, B.GOLD);
+        markChunkDirty(x, z);
+        return;
+      }
+    }
+  }
+
+  function setupBeacons() {
+    beaconGroup = new THREE.Group();
+    scene.add(beaconGroup);
+  }
+
+  function disposeBeaconChildren() {
+    if (!beaconGroup) return;
+    for (var i = 0; i < beaconGroup.children.length; i++) {
+      var ch = beaconGroup.children[i];
+      if (ch.geometry && ch.geometry.dispose) ch.geometry.dispose();
+      var m = ch.material;
+      if (m) {
+        if (m.map && m.map.dispose) m.map.dispose();
+        if (m.dispose) m.dispose();
+      }
+      beaconGroup.remove(ch);
+    }
+    beaconBob = [];
+  }
+
+  function refreshBeacons() {
+    if (!beaconGroup) return;
+    disposeBeaconChildren();
+    for (var i = 0; i < surfaceTargets.length; i++) {
+      var t = surfaceTargets[i];
+      var beam = new THREE.Mesh(
+        new THREE.BoxGeometry(0.3, 9, 0.3),
+        new THREE.MeshBasicMaterial({ color: 0xffea00, transparent: true, opacity: 0.3, depthWrite: false })
+      );
+      var beamY = t.y + 5;
+      beam.position.set(t.x + 0.5, beamY, t.z + 0.5);
+      beaconGroup.add(beam);
+      beaconBob.push({ obj: beam, baseY: beamY, phase: i * 1.3 });
+      var spr = makeLabelSprite(t.kind === 'plan' ? '🏗️' : '💎');
+      spr.scale.set(1.1, 0.42, 1);
+      var sprY = t.y + 9.9;
+      spr.position.set(t.x + 0.5, sprY, t.z + 0.5);
+      beaconGroup.add(spr);
+      beaconBob.push({ obj: spr, baseY: sprY, phase: i * 1.3 + 0.6 });
+    }
+  }
+
+  function updateBeaconBob(dt) {
+    beaconPhase += dt;
+    for (var i = 0; i < beaconBob.length; i++) {
+      var b = beaconBob[i];
+      b.obj.position.y = b.baseY + Math.sin(beaconPhase * 2 + b.phase) * 0.18;
+    }
+  }
+
+  // HUD compass: nearest exposed math target with distance + direction arrow.
+  var COMPASS_SECTORS = ['⬆', '↗', '➡', '↘', '⬇', '↙', '⬅', '↖'];
+  function updateCompass() {
+    if (!compassLineEl) return;
+    if (surfaceTargets.length === 0) {
+      compassLineEl.textContent = '🧭 —';
+      return;
+    }
+    var best = null, bestD = Infinity;
+    for (var i = 0; i < surfaceTargets.length; i++) {
+      var t = surfaceTargets[i];
+      var dx = t.x + 0.5 - player.x, dz = t.z + 0.5 - player.z;
+      var d = Math.sqrt(dx * dx + dz * dz);
+      if (d < bestD) { bestD = d; best = t; }
+    }
+    var dx2 = best.x + 0.5 - player.x, dz2 = best.z + 0.5 - player.z;
+    var fwdX = -Math.sin(player.yaw), fwdZ = -Math.cos(player.yaw);
+    var rightX = Math.cos(player.yaw), rightZ = -Math.sin(player.yaw);
+    var fAmt = dx2 * fwdX + dz2 * fwdZ;
+    var rAmt = dx2 * rightX + dz2 * rightZ;
+    var ang = Math.atan2(rAmt, fAmt); // 0 = ahead, +π/2 = right
+    var idx = ((Math.round(ang / (Math.PI / 4)) % 8) + 8) % 8;
+    var label = best.kind === 'plan' ? 'Bauplan' : 'Erz';
+    compassLineEl.textContent = '🧭 ' + label + ': ' + Math.round(bestD) + 'm ' + COMPASS_SECTORS[idx];
+  }
+
+  // ---------------------------------------------------------------- werkbank craft bundles (Pillar B)
+  var BUNDLES = [
+    { block: B.PLANK, count: 12, label: 'Bretter' },
+    { block: B.BRICK, count: 10, label: 'Ziegel' },
+    { block: B.GLASS, count: 8, label: 'Glas' },
+    { block: B.GLOWSTONE, count: 6, label: 'Leuchtstein' },
+    { block: B.DIAMOND, count: 4, label: 'Diamant' }
+  ];
+  var refillTimer = null;
+
+  function toggleCraftPicker() {
+    if (!running || paused || over || activeQuestion) return;
+    hideRefillPill();
+    craftPickerEl.classList.toggle('hidden');
+  }
+  function hideCraftPicker() {
+    if (craftPickerEl) craftPickerEl.classList.add('hidden');
+  }
+  function chooseBundle(i) {
+    if (!BUNDLES[i]) return;
+    hideCraftPicker();
+    startQuestion({ kind: 'craft', bundle: BUNDLES[i] });
+  }
+  function showRefillPill() {
+    if (!refillPillEl || activeQuestion) return;
+    hideCraftPicker();
+    refillPillEl.classList.remove('hidden');
+    if (refillTimer) clearTimeout(refillTimer);
+    refillTimer = setTimeout(function () { refillPillEl.classList.add('hidden'); }, 5000);
+  }
+  function hideRefillPill() {
+    if (!refillPillEl) return;
+    refillPillEl.classList.add('hidden');
+    if (refillTimer) { clearTimeout(refillTimer); refillTimer = null; }
+  }
+  function startRefillQuestion() {
+    hideRefillPill();
+    var slot = inventory[selectedSlot];
+    var type = (slot && slot.id !== B.AIR) ? slot.id : B.PLANK;
+    startQuestion({ kind: 'craft', refill: selectedSlot, blockType: type });
   }
 
   // ---------------------------------------------------------------- chunk mesher
@@ -797,10 +1002,37 @@
       }
       mineTarget(raycastVoxel(REACH));
     });
-    bindBtn('placeBtn', function () { if (running && !paused && !over) placeTarget(); });
+    bindBtn('placeBtn', function () {
+      if (!running || paused || over) return;
+      // Empty selected slot → offer a 1-tap math refill instead of failing silently.
+      var slot = inventory[selectedSlot];
+      if (!slot || slot.count <= 0) { showRefillPill(); return; }
+      placeTarget();
+    });
     bindBtn('jumpBtn', tryJump);
     bindBtn('viewBtn', function () { thirdPerson = !thirdPerson; });
     bindBtn('pauseBtn', function () { if (running && !over) setPaused(!paused); });
+    bindBtn('craftBtn', toggleCraftPicker);
+    for (var b = 0; b < BUNDLES.length; b++) {
+      (function (idx) {
+        var el = $('bundle' + idx);
+        if (!el) return;
+        el.addEventListener('touchstart', function (e) {
+          e.preventDefault(); e.stopPropagation(); chooseBundle(idx);
+        }, { passive: false });
+        el.addEventListener('click', function (e) {
+          e.preventDefault(); e.stopPropagation(); chooseBundle(idx);
+        });
+      })(b);
+    }
+    if (refillPillEl) {
+      refillPillEl.addEventListener('touchstart', function (e) {
+        e.preventDefault(); e.stopPropagation(); startRefillQuestion();
+      }, { passive: false });
+      refillPillEl.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation(); startRefillQuestion();
+      });
+    }
 
     // --- keyboard ---
     window.addEventListener('keydown', function (e) {
@@ -937,10 +1169,12 @@
   function initInventory() {
     inventory = [];
     for (var i = 0; i < 8; i++) inventory.push({ id: B.AIR, count: 0 });
-    inventory[0] = { id: B.PLANK, count: 32 };
-    inventory[1] = { id: B.BRICK, count: 16 };
-    inventory[2] = { id: B.GLASS, count: 16 };
-    inventory[3] = { id: B.GLOWSTONE, count: 8 };
+    // Leaner starter bag (Pillar B): enough to build right away, but math
+    // refills earn far more blocks than free loot ever did.
+    inventory[0] = { id: B.PLANK, count: 8 };
+    inventory[1] = { id: B.BRICK, count: 4 };
+    inventory[2] = { id: B.GLASS, count: 4 };
+    inventory[3] = { id: B.GLOWSTONE, count: 2 };
   }
 
   function addToInventory(id, n) {
@@ -1082,6 +1316,9 @@
     blocksMined = 0; blocksPlaced = 0;
     score = 0; streakCount = 0; bestStreak = 0;
     oreTimer = 0;
+    pendingContext = null;
+    hideCraftPicker();
+    hideRefillPill();
     initInventory();
     renderHotbar();
     respawnPlayer();
@@ -1265,15 +1502,30 @@
     }
   }
 
-  function startOreQuestion(hit, oreId) {
+  // Unified question state machine: one entry point for every math trigger —
+  // 'ore', 'craft' (bundle/refill), 'blueprint', 'slime'. Shared flow: HUD card,
+  // answer cubes, timer, mathResult bridge, streak/stars, feedback, hearts.
+  var pendingContext = null; // a trigger waiting for the Swift question batch
+
+  function startQuestion(context) {
     if (activeQuestion) return; // one question at a time
+    if (!context || !context.kind) return;
     if (questionQueue.length === 0) {
-      if (!hasBridge) questionQueue = devQuestions();
-      else send('requestQuestions', {});
-      return; // ore stays intact — mine it again once questions arrive
+      if (!hasBridge) {
+        questionQueue = devQuestions();
+      } else {
+        send('requestQuestions', {});
+        pendingContext = context; // auto-open when the batch arrives — never drop a tap
+        return; // the target stays intact; no silent failure
+      }
     }
+    pendingContext = null;
     var q = questionQueue.shift();
-    activeQuestion = { q: q, hit: hit, oreTier: oreId, phase: 'question' };
+    activeQuestion = {
+      q: q, ctx: context,
+      oreTier: (context.kind === 'ore' ? context.oreId : null),
+      phase: 'question'
+    };
     questionShownAt = performance.now();
     qTopicEl.textContent = (q.topicEmoji || '🧮') + ' ' + (q.topicTitle || 'Mathe');
     qPromptEl.textContent = q.prompt || '';
@@ -1283,7 +1535,15 @@
     }
     questionOverlay.classList.remove('hidden');
     feedbackCard.classList.add('hidden');
+    hideCraftPicker();
+    hideRefillPill();
     spawnAnswerCubes(q);
+    // Early prefetch: keep the queue stocked so taps never feel unresponsive.
+    if (hasBridge && questionQueue.length <= 4) send('requestQuestions', {});
+  }
+
+  function startOreQuestion(hit, oreId) {
+    startQuestion({ kind: 'ore', hit: hit, oreId: oreId });
   }
 
   function makeLabelSprite(text) {
@@ -1396,6 +1656,7 @@
   function answerQuestion(index) {
     if (!activeQuestion || activeQuestion.phase !== 'question') return;
     var q = activeQuestion.q;
+    var ctx = activeQuestion.ctx || { kind: 'ore', hit: activeQuestion.hit, oreId: activeQuestion.oreTier };
     var seconds = (performance.now() - questionShownAt) / 1000;
     var correct = (index === q.correctLane);
     activeQuestion.phase = 'feedback';
@@ -1406,7 +1667,8 @@
       correct: correct,
       seconds: Math.round(seconds * 10) / 10,
       streak: correct ? streakCount + 1 : 0,
-      oreTier: activeQuestion.oreTier
+      oreTier: activeQuestion.oreTier,
+      source: ctx.kind // additive — Swift ignores unknown keys
     });
 
     if (correct) {
@@ -1414,16 +1676,7 @@
       if (streakCount > bestStreak) bestStreak = streakCount;
       score += 100 * streakCount;
       oreCorrect++;
-      var hit = activeQuestion.hit;
-      setBlockWithEdit(hit.x, hit.y, hit.z, B.AIR);
-      spawnParticles(hit.x + 0.5, hit.y + 0.5, hit.z + 0.5, hit.id, 14);
-      // reward: +4..+8 rare building blocks
-      var pool = [B.PLANK, B.BRICK, B.GLASS, B.GLOWSTONE, B.GOLD, B.DIAMOND];
-      var reward = pool[Math.floor(Math.random() * pool.length)];
-      addToInventory(reward, 4 + Math.floor(Math.random() * 5));
-      blocksMined++;
-      send('blockEvent', { action: 'mine' });
-      if (gameMode === 'abenteuer') zapSlimes();
+      applyCorrectContext(ctx);
       showFeedback(true, q);
     } else {
       streakCount = 0;
@@ -1445,6 +1698,37 @@
     updateHUD();
     clearAnswerCubes();
     questionOverlay.classList.add('hidden');
+  }
+
+  // Per-context rewards for a correct answer.
+  function applyCorrectContext(ctx) {
+    if (ctx.kind === 'ore') {
+      var hit = ctx.hit;
+      setBlockWithEdit(hit.x, hit.y, hit.z, B.AIR);
+      spawnParticles(hit.x + 0.5, hit.y + 0.5, hit.z + 0.5, hit.id, 14);
+      // reward: +4..+8 rare building blocks
+      var pool = [B.PLANK, B.BRICK, B.GLASS, B.GLOWSTONE, B.GOLD, B.DIAMOND];
+      var reward = pool[Math.floor(Math.random() * pool.length)];
+      addToInventory(reward, 4 + Math.floor(Math.random() * 5));
+      blocksMined++;
+      send('blockEvent', { action: 'mine' });
+      refreshSurfaceTargets();
+      refreshBeacons();
+      updateCompass();
+      if (gameMode === 'abenteuer') zapSlimes();
+    } else if (ctx.kind === 'craft') {
+      if (ctx.bundle) {
+        addToInventory(ctx.bundle.block, ctx.bundle.count);
+        renderHotbar();
+      } else if (typeof ctx.refill === 'number') {
+        var slot = inventory[ctx.refill];
+        if (slot) {
+          slot.id = ctx.blockType;
+          slot.count = 10;
+          renderHotbar();
+        }
+      }
+    }
   }
 
   function showFeedback(correct, q) {
@@ -1566,6 +1850,9 @@
         findSpawn();
         respawnPlayer();
       }
+      refreshSurfaceTargets();
+      refreshBeacons();
+      updateCompass();
       return true;
     } catch (e) {
       send('error', { message: 'applySavedWorld: ' + (e && e.message) });
@@ -1596,6 +1883,10 @@
     clearAnswerCubes();
     activeQuestion = null;
     resetRunState();
+    guaranteeSpawnOre();
+    refreshSurfaceTargets();
+    refreshBeacons();
+    updateCompass();
     running = true;
     startOverlay.classList.add('hidden');
     flushSave();
@@ -1656,6 +1947,10 @@
           buildAllChunks();
           findSpawn();
           respawnPlayer();
+          guaranteeSpawnOre();
+          refreshSurfaceTargets();
+          refreshBeacons();
+          updateCompass();
         }
         updateHUD();
       } catch (e) {
@@ -1666,6 +1961,12 @@
       try {
         if (Array.isArray(qs)) {
           for (var i = 0; i < qs.length; i++) questionQueue.push(qs[i]);
+        }
+        // A trigger that waited for questions opens immediately — never drop a tap.
+        if (pendingContext && !activeQuestion && questionQueue.length > 0) {
+          var ctx = pendingContext;
+          pendingContext = null;
+          startQuestion(ctx);
         }
       } catch (e) {
         send('error', { message: 'enqueueQuestions: ' + (e && e.message) });
@@ -1700,7 +2001,16 @@
           queueLength: questionQueue.length
         };
       },
-      player: function () { return { x: player.x, y: player.y, z: player.z }; }
+      player: function () { return { x: player.x, y: player.y, z: player.z }; },
+      surfaceTargets: function () {
+        return surfaceTargets.map(function (t) { return { x: t.x, y: t.y, z: t.z, kind: t.kind }; });
+      },
+      inventorySlot: function (i) { return { id: inventory[i].id, count: inventory[i].count }; },
+      getBlock: function (x, y, z) { return getBlock(x, y, z); },
+      chooseBundle: function (i) { chooseBundle(i); },
+      selectSlot: function (i) { selectedSlot = i; renderHotbar(); },
+      placeEmptyRefill: function () { showRefillPill(); return !refillPillEl.classList.contains('hidden'); },
+      tapRefill: function () { startRefillQuestion(); }
     }
   };
 
@@ -1714,7 +2024,10 @@
       movePlayer(dt);
       updateSlimes(dt);
       replenishOres(dt);
+      compassTimer += dt;
+      if (compassTimer >= 0.5) { compassTimer = 0; updateCompass(); }
     }
+    updateBeaconBob(dt);
     updateHighlight();
     updateParticles(dt);
     updateCamera();
@@ -1734,6 +2047,11 @@
     buildAllChunks();
     findSpawn();
     respawnPlayer();
+    setupBeacons();
+    guaranteeSpawnOre();
+    refreshSurfaceTargets();
+    refreshBeacons();
+    updateCompass();
     setupControls();
     setupQuestionButtons();
     updateHUD();

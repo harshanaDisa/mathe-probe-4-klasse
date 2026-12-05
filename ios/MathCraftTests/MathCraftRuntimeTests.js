@@ -42,7 +42,8 @@ function createClassList(initialClasses = []) {
 
 // Overlays that start hidden in index.html
 const HIDDEN_AT_BOOT = new Set([
-  'pauseOverlay', 'overOverlay', 'questionOverlay', 'feedbackCard'
+  'pauseOverlay', 'overOverlay', 'questionOverlay', 'feedbackCard',
+  'craftPicker', 'refillPill'
 ]);
 
 function createElement(id) {
@@ -445,6 +446,7 @@ test('correct math ore answer: HUD card, mathResult, ore shattered, reward block
   assert.equal(result.correct, true);
   assert.equal(result.topicId, 'zerlegen');
   assert.equal(result.oreTier, B.COAL);
+  assert.equal(result.source, 'ore', 'additive source field for stats');
   assert.ok(result.seconds >= 0);
   assert.ok(runtime.messages.some((message) =>
     message.type === 'blockEvent' && message.action === 'mine'
@@ -458,12 +460,12 @@ test('correct math ore answer: HUD card, mathResult, ore shattered, reward block
   assert.equal(runtime.elements.get('feedbackCard').classList.contains('hidden'), false, 'feedback shown');
   assert.equal(runtime.elements.get('questionOverlay').classList.contains('hidden'), true, 'question closed');
 
-  // ore removed → delta edit; reward: deterministic GLOWSTONE +6 onto slot 3 (8 + 6)
+  // ore removed → delta edit; reward: deterministic GLOWSTONE +6 onto slot 3 (lean starter 2 + 6)
   runtime.window.MathCraft.flushSave();
   const save = runtime.messages.filter((message) => message.type === 'saveWorld').pop();
   assert.equal(save.edits['5,2,5'], B.AIR);
   assert.equal(save.inventory[3].id, B.GLOWSTONE);
-  assert.equal(save.inventory[3].count, 14);
+  assert.equal(save.inventory[3].count, 8);
 });
 
 test('wrong answer keeps the ore, and three wrong answers end the Abenteuer run', () => {
@@ -535,4 +537,91 @@ test('480 frames of play stay stable without errors', () => {
   assert.ok(player.x >= 0 && player.x <= 32);
   assert.ok(player.z >= 0 && player.z <= 32);
   assert.ok(player.y >= -6, 'player never falls out of the world');
+});
+
+test('exposed surface math ores are visible, with a guarantee near spawn', () => {
+  const runtime = createRuntime();
+  const targets = runtime.window.MathCraft._test.surfaceTargets();
+  const ores = targets.filter((t) => t.kind === 'ore');
+  assert.ok(ores.length >= 4, 'at least 4 exposed ores');
+  for (const t of ores) {
+    assert.equal(runtime.window.MathCraft._test.getBlock(t.x, t.y + 1, t.z), B.AIR, 'air above exposed ore');
+    const id = runtime.window.MathCraft._test.getBlock(t.x, t.y, t.z);
+    assert.ok(id >= B.COAL && id <= B.DIAMOND, 'target column holds an ore');
+  }
+  const player = runtime.window.MathCraft._test.player();
+  const near = ores.some((t) => {
+    const dx = t.x + 0.5 - player.x;
+    const dz = t.z + 0.5 - player.z;
+    return Math.sqrt(dx * dx + dz * dz) <= 8;
+  });
+  assert.ok(near, 'at least one exposed ore within 8 blocks of spawn');
+  // HUD compass shows the nearest target
+  assert.match(runtime.elements.get('compassLine').textContent, /🧭/);
+});
+
+test('Werkbank bundle craft refills the hotbar after one correct answer', () => {
+  const runtime = createRuntime();
+  runtime.elements.get('startBtn').click();
+  runtime.window.MathCraft.enqueueQuestions([makeQuestion()]);
+  runtime.window.MathCraft._test.chooseBundle(0); // Bretter-Paket
+  assert.equal(runtime.window.MathCraft._test.state().queueLength, 0, 'question pulled from queue');
+  assert.equal(runtime.elements.get('questionOverlay').classList.contains('hidden'), false, 'question card visible');
+  runtime.elements.get('ans1').click(); // correctLane = 1
+
+  const result = runtime.messages.find((message) => message.type === 'mathResult');
+  assert.ok(result, 'mathResult sent');
+  assert.equal(result.correct, true);
+  assert.equal(result.source, 'craft');
+  assert.equal(result.oreTier, null, 'no ore tier for craft questions');
+
+  const slot = runtime.window.MathCraft._test.inventorySlot(0);
+  assert.equal(slot.id, B.PLANK);
+  assert.equal(slot.count, 8 + 12, 'lean starter 8 + bundle 12');
+  assert.equal(runtime.window.MathCraft._test.state().blocksMined, 0, 'no ore was touched');
+});
+
+test('empty hotbar slot shows the refill pill; one tap answers +10 blocks', () => {
+  const runtime = createRuntime();
+  runtime.elements.get('startBtn').click();
+  // slots 4..7 start empty with the lean starter bag
+  assert.equal(runtime.window.MathCraft._test.inventorySlot(4).count, 0);
+  runtime.window.MathCraft._test.selectSlot(4); // kid taps the empty slot
+  assert.equal(runtime.window.MathCraft._test.placeEmptyRefill(), true, 'refill pill shown');
+  assert.equal(runtime.window.MathCraft._test.state().queueLength, 0, 'no question yet');
+
+  runtime.window.MathCraft.enqueueQuestions([makeQuestion()]);
+  runtime.window.MathCraft._test.tapRefill();
+  assert.equal(runtime.window.MathCraft._test.state().queueLength, 0, 'question pulled from queue');
+  runtime.elements.get('ans1').click();
+
+  const slot = runtime.window.MathCraft._test.inventorySlot(4);
+  assert.equal(slot.id, B.PLANK, 'empty slot defaults to planks');
+  assert.equal(slot.count, 10, '+10 blocks for one correct answer');
+  assert.equal(runtime.elements.get('refillPill').classList.contains('hidden'), true, 'pill hidden after tap');
+});
+
+test('early prefetch fires when the queue drops to 4 or fewer', () => {
+  const runtime = createRuntime();
+  const five = [makeQuestion(), makeQuestion(), makeQuestion(), makeQuestion(), makeQuestion()];
+  runtime.window.MathCraft.enqueueQuestions(five);
+  runtime.window.MathCraft._test.startOreQuestion(ORE_HIT, B.COAL);
+  assert.equal(runtime.window.MathCraft._test.state().queueLength, 4);
+  const requests = runtime.messages.filter((message) => message.type === 'requestQuestions');
+  assert.ok(requests.length >= 1, 'prefetch fired when queue hit 4');
+});
+
+test('a trigger with an empty queue waits for questions and auto-opens — never drops a tap', () => {
+  const runtime = createRuntime();
+  runtime.elements.get('startBtn').click();
+  // no questions queued yet
+  runtime.window.MathCraft._test.chooseBundle(1); // Ziegel-Paket
+  assert.equal(runtime.window.MathCraft._test.state().queueLength, 0);
+  assert.equal(runtime.elements.get('questionOverlay').classList.contains('hidden'), true, 'no question yet');
+  assert.ok(runtime.messages.some((message) => message.type === 'requestQuestions'), 'requested a batch');
+
+  // Swift answers with a batch → the waiting trigger opens automatically
+  runtime.window.MathCraft.enqueueQuestions([makeQuestion()]);
+  assert.equal(runtime.elements.get('questionOverlay').classList.contains('hidden'), false, 'auto-opened');
+  assert.equal(runtime.window.MathCraft._test.state().queueLength, 0);
 });
