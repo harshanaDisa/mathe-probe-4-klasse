@@ -66,6 +66,11 @@ struct ContentView: View {
                     .transition(.move(edge: .top).combined(with: .opacity))
             }
         }
+        .overlay(alignment: .topTrailing) {
+            FeedbackAccessMenu()
+                .padding(.top, 8)
+                .padding(.trailing, 12)
+        }
     }
 }
 

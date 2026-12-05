@@ -8,10 +8,6 @@ struct TrainingView: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var selectedSlot = 0
     @State private var showHint = false
-    @State private var showBugReport = false
-    @State private var bugDiagnostic: FeedbackDiagnostic?
-    @State private var bugScreenshot: Data?
-    @State private var screenshotCaptureFailed = false
 
     var body: AnyView {
         guard let task = model.currentTask else {
@@ -43,14 +39,6 @@ struct TrainingView: View {
                 }
             }
             .background(KidPalette.canvas)
-            .sheet(isPresented: $showBugReport) {
-                FeedbackSheet(
-                    initialKind: .bug,
-                    diagnostic: bugDiagnostic,
-                    screenshotData: bugScreenshot,
-                    screenshotCaptureFailed: screenshotCaptureFailed
-                )
-            }
         )
     }
 
@@ -88,16 +76,6 @@ struct TrainingView: View {
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
-                Button {
-                    openBugReport(for: task)
-                } label: {
-                    Image(systemName: "ladybug")
-                        .font(.title3.bold())
-                        .padding(10)
-                        .background(Circle().fill(theme.surface))
-                        .foregroundStyle(theme.ink)
-                }
-                .accessibilityLabel("Fehler melden")
             }
 
             // Task prompt card
@@ -117,22 +95,6 @@ struct TrainingView: View {
             }
         }
         .frame(maxWidth: .infinity)
-    }
-
-    private func openBugReport(for task: Task) {
-        bugDiagnostic = FeedbackDiagnostic(
-            topic: task.topic.id,
-            taskNumber: model.taskIndex + 1,
-            taskCount: model.tasks.count,
-            prompt: task.prompt,
-            details: task.details,
-            answers: model.answers,
-            expected: task.expected,
-            checkedResult: model.feedback.map { $0.correct ? "Richtig" : "Falsch" }
-        )
-        bugScreenshot = FeedbackScreenCapture.jpeg()
-        screenshotCaptureFailed = bugScreenshot == nil
-        showBugReport = true
     }
 
     private func promptCard(_ task: Task, _ theme: TopicTheme) -> some View {
