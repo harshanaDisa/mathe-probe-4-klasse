@@ -135,24 +135,28 @@ class TaskGenerator(private val rnd: Random = Random.Default) {
             }
             1 -> {
                 val n = randomNumber(6)
-                val low = n - n % 1000
+                val rem = n % 1000
+                val low = if (rem == 0L) n - 1000 else n - rem
+                val high = if (rem == 0L) n + 1000 else low + 1000
                 Task(
                     topic = Topic.ZAHLENSTRAHL,
                     prompt = "Die Nachbarzahlen (Tausender) von ${formatNumber(n)}:",
                     kind = TaskKind.SLOTS,
                     slotLabels = listOf("links", "rechts"),
-                    expected = listOf(low.toString(), (low + 1000).toString())
+                    expected = listOf(low.toString(), high.toString())
                 )
             }
             2 -> {
                 val n = randomNumber(6)
-                val low = n - n % 10_000
+                val rem = n % 10_000
+                val low = if (rem == 0L) n - 10_000 else n - rem
+                val high = if (rem == 0L) n + 10_000 else low + 10_000
                 Task(
                     topic = Topic.ZAHLENSTRAHL,
                     prompt = "Die Nachbarzahlen (Zehntausender) von ${formatNumber(n)}:",
                     kind = TaskKind.SLOTS,
                     slotLabels = listOf("links", "rechts"),
-                    expected = listOf(low.toString(), (low + 10_000).toString())
+                    expected = listOf(low.toString(), high.toString())
                 )
             }
             3 -> {
@@ -227,7 +231,7 @@ class TaskGenerator(private val rnd: Random = Random.Default) {
             val toHundred = (100 - cur % 100) % 100
             if (toHundred > 0) { cur += toHundred; steps.add(toHundred.toLong() to cur) }
             val toThousand = target - cur
-            steps.add(toThousand to target)
+            if (toThousand > 0) steps.add(toThousand to target)
             Task(
                 topic = Topic.RECHENSTRICH,
                 prompt = "Ergänze bis zum nächsten vollen Tausender:",

@@ -54,6 +54,9 @@ enum AnswerChecker {
     }
 
     private static func pretty(_ digits: String) -> String {
+        if digits.contains("+") {
+            return digits.split(separator: "+").map { pretty(String($0)) }.joined(separator: " + ")
+        }
         let chars = Array(digits)
         var out: [String] = []
         var i = chars.count
@@ -62,6 +65,6 @@ enum AnswerChecker {
             out.append(String(chars[start..<i]))
             i = start
         }
-        return out.joined(separator: " ")
+        return out.reversed().joined(separator: " ")
     }
 }

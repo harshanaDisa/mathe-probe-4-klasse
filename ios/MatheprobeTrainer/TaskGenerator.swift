@@ -152,23 +152,27 @@ struct TaskGenerator {
             )
         case 1:
             let n = randomNumber(digits: 6)
-            let low = n - n % 1000
+            let rem = n % 1000
+            let low = rem == 0 ? n - 1000 : n - rem
+            let high = rem == 0 ? n + 1000 : low + 1000
             return Task(
                 topic: .zahlenstrahl,
                 prompt: "Die Nachbarzahlen (Tausender) von \(TaskGenerator.formatNumber(n)):",
                 kind: .slots,
                 slotLabels: ["links", "rechts"],
-                expected: [String(low), String(low + 1000)]
+                expected: [String(low), String(high)]
             )
         case 2:
             let n = randomNumber(digits: 6)
-            let low = n - n % 10_000
+            let rem = n % 10_000
+            let low = rem == 0 ? n - 10_000 : n - rem
+            let high = rem == 0 ? n + 10_000 : low + 10_000
             return Task(
                 topic: .zahlenstrahl,
                 prompt: "Die Nachbarzahlen (Zehntausender) von \(TaskGenerator.formatNumber(n)):",
                 kind: .slots,
                 slotLabels: ["links", "rechts"],
-                expected: [String(low), String(low + 10_000)]
+                expected: [String(low), String(high)]
             )
         case 3:
             let step = [500, 1000, 2000, 10_000].randomElement()!
@@ -235,7 +239,7 @@ struct TaskGenerator {
             let toHundred = (100 - cur % 100) % 100
             if toHundred > 0 { cur += toHundred; steps.append((toHundred, cur)) }
             let toThousand = target - cur
-            steps.append((toThousand, target))
+            if toThousand > 0 { steps.append((toThousand, target)) }
             var details = ["\(a) + ? = \(target)"]
             var path = String(a)
             for s in steps { path += "  →  +\(s.plus)  →  ?" }
