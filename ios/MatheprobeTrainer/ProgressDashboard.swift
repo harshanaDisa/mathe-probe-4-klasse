@@ -25,6 +25,7 @@ struct MyProgressView: View {
                     ForEach(Topic.allCases) { topic in
                         topicRow(topic, stats[topic.id] ?? TopicStats())
                     }
+                    badgesShelf
                     resetSection
                 }
                 .padding(16)
@@ -156,6 +157,51 @@ struct MyProgressView: View {
         .frame(maxWidth: .infinity)
         .background(Color(.secondarySystemGroupedBackground))
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+
+    /// Sticker grid of collectible badges — unlocked ones glow, locked stay dim.
+    private var badgesShelf: some View {
+        let unlocked = Set(model.activeProfile.unlockedBadges)
+        return VStack(alignment: .leading, spacing: 10) {
+            Label("Abzeichen", systemImage: "rosette")
+                .font(.headline)
+                .foregroundStyle(KidPalette.grape)
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 10)], spacing: 10) {
+                ForEach(BadgeCatalog.all) { badge in
+                    let isUnlocked = unlocked.contains(badge.id)
+                    VStack(spacing: 4) {
+                        Text(badge.emoji)
+                            .font(.system(size: 30))
+                            .grayscale(isUnlocked ? 0 : 1)
+                            .opacity(isUnlocked ? 1 : 0.35)
+                        Text(badge.title)
+                            .font(.caption2.bold())
+                            .multilineTextAlignment(.center)
+                            .lineLimit(2)
+                            .foregroundStyle(isUnlocked ? KidPalette.grape : .secondary)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
+                    .background(
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .fill(isUnlocked ? KidPalette.grapeSoft : Color(.secondarySystemGroupedBackground))
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .strokeBorder(isUnlocked ? KidPalette.grape : Color.primary.opacity(0.15),
+                                          lineWidth: isUnlocked ? KidThemeConfig.outlineWidth : 1)
+                    )
+                }
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(KidPalette.card)
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .strokeBorder(KidPalette.grape.opacity(0.5), lineWidth: KidThemeConfig.outlineWidth)
+        )
     }
 
     private var resetSection: some View {

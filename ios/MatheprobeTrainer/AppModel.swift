@@ -178,6 +178,14 @@ final class AppModel: ObservableObject {
         }
         store.record(topic: task.topic, correct: result.correct, streak: streak)
         bumpTasksToday()
+        let profile = activeProfile
+        if result.correct {
+            SoundEffects.shared.correct(soundEnabled: profile.soundEnabled,
+                                        hapticsEnabled: profile.hapticsEnabled)
+        } else {
+            SoundEffects.shared.incorrect(soundEnabled: profile.soundEnabled,
+                                         hapticsEnabled: profile.hapticsEnabled)
+        }
         feedback = Feedback(correct: result.correct, solution: result.solution, hint: task.hint)
         checked = true
     }

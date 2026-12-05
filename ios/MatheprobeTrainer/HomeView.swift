@@ -10,6 +10,7 @@ struct HomeView: View {
             ScrollView {
                 VStack(spacing: 18) {
                     greeting
+                    starRankCard
                     if model.activeProfile.examDate != nil {
                         countdownCard
                     }
@@ -39,6 +40,47 @@ struct HomeView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 8)
+    }
+
+    /// Lifetime stars + progress toward the next kid rank.
+    private var starRankCard: some View {
+        let profile = model.activeProfile
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("⭐ \(profile.stars)")
+                    .font(.title2.bold())
+                    .monospacedDigit()
+                    .foregroundStyle(KidPalette.gold)
+                Spacer()
+                Text(profile.rankTitle)
+                    .font(.headline)
+                    .foregroundStyle(TopicThemes.star.ink)
+            }
+            ProgressView(value: profile.rankProgress)
+                .tint(TopicThemes.star.fill)
+            Text(rankHint(profile))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity)
+        .background(KidPalette.goldSoft)
+        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .strokeBorder(TopicThemes.star.fill.opacity(0.7), lineWidth: KidThemeConfig.outlineWidth)
+        )
+    }
+
+    private func rankHint(_ profile: UserProfile) -> String {
+        switch profile.stars {
+        case 0..<25: return "Noch \(25 - profile.stars) Sterne bis „Zahlen-Entdecker“!"
+        case 25..<75: return "Noch \(75 - profile.stars) Sterne bis „Stellen-Detektiv“!"
+        case 75..<150: return "Noch \(150 - profile.stars) Sterne bis „Mathe-Profi“!"
+        case 150..<300: return "Noch \(300 - profile.stars) Sterne bis „Rechen-Meister“!"
+        case 300..<500: return "Noch \(500 - profile.stars) Sterne bis „Mathe-Champion“!"
+        default: return "Du bist Mathe-Champion — unglaublich! 👑"
+        }
     }
 
     private var countdownCard: some View {

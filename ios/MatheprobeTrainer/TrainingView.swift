@@ -201,10 +201,12 @@ struct TrainingView: View {
                 KidKeypad(
                     allowPlus: task.kind == .summe,
                     onDigit: { digit in
+                        SoundEffects.shared.keypadTap(hapticsEnabled: model.activeProfile.hapticsEnabled)
                         guard selectedSlot < model.answers.count else { return }
                         model.setAnswer(selectedSlot, model.answers[selectedSlot] + digit)
                     },
                     onBackspace: {
+                        SoundEffects.shared.keypadTap(hapticsEnabled: model.activeProfile.hapticsEnabled)
                         guard selectedSlot < model.answers.count else { return }
                         let s = model.answers[selectedSlot]
                         model.setAnswer(selectedSlot, String(s.dropLast()))
@@ -363,6 +365,13 @@ struct SummaryView: View {
             VStack(spacing: 16) {
                 Text(score == total ? "🏆" : (score >= total / 2 ? "🎉" : "💪"))
                     .font(.system(size: 72))
+                if score >= total / 2 && total > 0 {
+                    // Mascot cheer with the child's avatar
+                    Text(model.activeProfile.avatar)
+                        .font(.system(size: 40))
+                        .scaleEffect(1.1)
+                        .animation(.spring(response: 0.4, dampingFraction: 0.5), value: score)
+                }
                 Text("\(titleText) — Auswertung")
                     .font(.title2.bold())
                 Text("Punkte: \(score) / \(total)")
@@ -416,6 +425,13 @@ struct SummaryView: View {
                 ConfettiView(count: 70)
                     .ignoresSafeArea()
                     .allowsHitTesting(false)
+            }
+        }
+        .onAppear {
+            if celebration {
+                let profile = model.activeProfile
+                SoundEffects.shared.celebration(soundEnabled: profile.soundEnabled,
+                                               hapticsEnabled: profile.hapticsEnabled)
             }
         }
     }
