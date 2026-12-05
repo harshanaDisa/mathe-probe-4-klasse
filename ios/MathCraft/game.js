@@ -73,8 +73,8 @@
     { dir: [ 1, 0, 0], corners: [[1,1,1],[1,0,1],[1,1,0],[1,0,0]], uvs: [[1,1],[1,0],[0,1],[0,0]] },
     { dir: [0, -1, 0], corners: [[1,0,1],[0,0,1],[1,0,0],[0,0,0]], uvs: [[1,1],[0,1],[1,0],[0,0]] },
     { dir: [0,  1, 0], corners: [[0,1,1],[1,1,1],[0,1,0],[1,1,0]], uvs: [[0,1],[1,1],[0,0],[1,0]] },
-    { dir: [0, 0, -1], corners: [[0,0,0],[1,0,0],[0,1,0],[1,1,0]], uvs: [[0,0],[1,0],[0,1],[1,1]] },
-    { dir: [0, 0,  1], corners: [[1,0,1],[0,0,1],[1,1,1],[0,1,1]], uvs: [[1,0],[0,0],[1,1],[0,1]] }
+    { dir: [0, 0, -1], corners: [[0,0,0],[0,1,0],[1,0,0],[1,1,0]], uvs: [[0,0],[0,1],[1,0],[1,1]] },
+    { dir: [0, 0,  1], corners: [[0,0,1],[1,0,1],[0,1,1],[1,1,1]], uvs: [[0,0],[1,0],[0,1],[1,1]] }
   ];
 
   // ---------------------------------------------------------------- PRNG
@@ -1705,8 +1705,8 @@
         s.dirX = dx / len + (Math.random() - 0.5) * 0.8;
         s.dirZ = dz / len + (Math.random() - 0.5) * 0.8;
       }
-      var nx = clamp(s.mesh.position.x + s.dirX * 1.1 * dt, 1, WORLD_X - 1);
-      var nz = clamp(s.mesh.position.z + s.dirZ * 1.1 * dt, 1, WORLD_Z - 1);
+      var nx = clamp(s.mesh.position.x + s.dirX * 0.55 * dt, 1, WORLD_X - 1);
+      var nz = clamp(s.mesh.position.z + s.dirZ * 0.55 * dt, 1, WORLD_Z - 1);
       s.mesh.position.x = nx;
       s.mesh.position.z = nz;
       s.phase += dt * 5;
@@ -2345,6 +2345,7 @@
     resetWorld: function (newSeed) { resetWorld(newSeed); },
     // Test/QA hook: headless runtime tests + browser console debugging
     _test: {
+      faces: FACES,
       startOreQuestion: function (hit, oreId) { startOreQuestion(hit, oreId); },
       answerQuestion: function (index) { answerQuestion(index); },
       setMode: function (m) { setMode(m); },

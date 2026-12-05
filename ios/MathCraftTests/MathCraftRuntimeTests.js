@@ -841,3 +841,23 @@ test('Kreativ cancel button dismisses the question; Abenteuer hides it', () => {
   assert.equal(runtime.elements.get('questionOverlay').classList.contains('hidden'), false);
   assert.equal(runtime.elements.get('cancelBtn').classList.contains('hidden'), true, 'cancel hidden in Abenteuer');
 });
+
+test('chunk face winding: every face triangle faces outward (no invisible/transparent faces)', () => {
+  const runtime = createRuntime();
+  const faces = runtime.window.MathCraft._test.faces;
+  assert.equal(faces.length, 6);
+  const cross = (a, b) => [
+    a[1] * b[2] - a[2] * b[1],
+    a[2] * b[0] - a[0] * b[2],
+    a[0] * b[1] - a[1] * b[0]
+  ];
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const same = (a, b) => a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
+  faces.forEach((f, i) => {
+    const [c0, c1, c2, c3] = f.corners;
+    // mesher emits triangles (c0,c1,c2) and (c2,c1,c3) — both must be CCW
+    // around the outward normal, otherwise Three.js back-face-culls them.
+    assert.ok(same(cross(sub(c1, c0), sub(c2, c0)), f.dir), 'face ' + i + ' triangle 1 winding');
+    assert.ok(same(cross(sub(c1, c2), sub(c3, c2)), f.dir), 'face ' + i + ' triangle 2 winding');
+  });
+});
