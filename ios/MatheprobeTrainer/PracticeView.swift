@@ -9,9 +9,12 @@ struct PracticeView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                LazyVGrid(columns: columns, spacing: 14) {
-                    ForEach(Topic.allCases) { topic in
-                        topicTile(topic)
+                VStack(spacing: 14) {
+                    mixBanner
+                    LazyVGrid(columns: columns, spacing: 14) {
+                        ForEach(Topic.allCases) { topic in
+                            topicTile(topic)
+                        }
                     }
                 }
                 .padding(16)
@@ -25,8 +28,44 @@ struct PracticeView: View {
         }
     }
 
+    /// Hero banner: full exam simulation across all 7 topics (14 tasks).
+    private var mixBanner: some View {
+        Button {
+            model.startMix()
+        } label: {
+            HStack(spacing: 12) {
+                Text("📝").font(.system(size: 36))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Matheprobe-Mix")
+                        .font(.title3.bold())
+                    Text("14 Aufgaben — 2 aus jedem Thema, wie in der echten Probe")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.leading)
+                }
+                Spacer()
+                Image(systemName: "play.circle.fill")
+                    .font(.system(size: 32))
+                    .foregroundStyle(KidPalette.sunny)
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity)
+            .background(KidPalette.sunnySoft)
+            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .strokeBorder(KidPalette.sunny, lineWidth: 2)
+            )
+        }
+        .buttonStyle(BouncyStyle())
+    }
+
     private func topicTile(_ topic: Topic) -> some View {
-        NavigationLink {
+        let theme = TopicThemes.theme(for: topic)
+        let stats = model.statsAll()[topic.id] ?? TopicStats()
+        let total = stats.correct + stats.wrong
+        let pct = total > 0 ? Int(Double(stats.correct) / Double(total) * 100) : 0
+        return NavigationLink {
             TopicDetailView(topic: topic)
         } label: {
             VStack(spacing: 8) {
@@ -34,15 +73,27 @@ struct PracticeView: View {
                 Text(topic.title)
                     .font(.headline)
                     .multilineTextAlignment(.center)
+                ProgressView(value: Double(stats.correct), total: Double(max(1, total)))
+                    .tint(theme.fill)
+                HStack(spacing: 8) {
+                    Text(total > 0 ? "\(pct)%" : "–")
+                        .font(.caption.bold())
+                        .foregroundStyle(theme.ink)
+                    if stats.perfectSessions > 0 {
+                        Text("🏅\(stats.perfectSessions)")
+                            .font(.caption)
+                            .foregroundStyle(KidPalette.gold)
+                    }
+                }
             }
-            .foregroundStyle(.primary)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 20)
-            .background(KidPalette.softColor(for: topic))
+            .padding(.horizontal, 12)
+            .background(theme.surface)
             .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .stroke(KidPalette.color(for: topic).opacity(0.5), lineWidth: 2)
+                    .strokeBorder(theme.border, lineWidth: theme.borderWidth)
             )
         }
         .buttonStyle(BouncyStyle())
@@ -105,6 +156,20 @@ struct TopicDetailView: View {
                     Label("Los geht's!", systemImage: "play.fill")
                 }
                 .buttonStyle(KidPrimaryButtonStyle(tint: KidPalette.color(for: topic)))
+
+                if let video = VideoCatalog.video(for: topic) {
+                    Button {
+                        dismiss()
+                        model.showVideo(video)
+                    } label: {
+                        Label("Erklärvideo ansehen", systemImage: "play.rectangle.fill")
+                            .font(.headline)
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.large)
+                    .tint(KidPalette.color(for: topic))
+                }
 
                 Button {
                     dismiss()

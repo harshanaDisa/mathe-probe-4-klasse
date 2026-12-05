@@ -1,11 +1,15 @@
 import SwiftUI
 
 /// Big touch-friendly number pad kids use instead of the system keyboard.
-/// Digits are strings; `summe` tasks additionally allow "+".
+/// Elevated keys with crisp 2pt borders; coral backspace; long-press ⌫ clears
+/// the active slot (shows "C").
 struct KidKeypad: View {
     let allowPlus: Bool
     let onDigit: (String) -> Void
     let onBackspace: () -> Void
+    var onClear: (() -> Void)? = nil
+
+    @State private var longPressActive = false
 
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 10), count: 3)
 
@@ -13,33 +17,65 @@ struct KidKeypad: View {
         VStack(spacing: 10) {
             LazyVGrid(columns: columns, spacing: 10) {
                 ForEach(["1", "2", "3", "4", "5", "6", "7", "8", "9"], id: \.self) { d in
-                    key(d) { onDigit(d) }
+                    key(d, tint: nil) { onDigit(d) }
                 }
                 if allowPlus {
-                    key("+") { onDigit("+") }
+                    key("+", tint: nil) { onDigit("+") }
                 } else {
                     Color.clear.frame(height: 0)
                 }
-                key("0") { onDigit("0") }
-                key("⌫") { onBackspace() }
+                key("0", tint: nil) { onDigit("0") }
+                backspaceKey
             }
         }
     }
 
-    private func key(_ label: String, _ action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(label)
+    private var backspaceKey: some View {
+        Button {
+            onBackspace()
+        } label: {
+            Text(longPressActive ? "C" : "⌫")
                 .font(.title.bold())
                 .frame(maxWidth: .infinity)
                 .frame(height: 56)
-                .background(Color(.systemBackground))
+                .background(KidPalette.coralSoft)
+                .foregroundStyle(KidPalette.coral)
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .strokeBorder(KidPalette.coral, lineWidth: KidThemeConfig.outlineWidth)
+                )
+                .shadow(color: .black.opacity(0.10), radius: 2, y: 2)
+        }
+        .buttonStyle(BouncyStyle())
+        .simultaneousGesture(
+            LongPressGesture(minimumDuration: 0.6)
+                .onEnded { _ in
+                    longPressActive = true
+                    onClear?()
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                        longPressActive = false
+                    }
+                }
+        )
+    }
+
+    private func key(_ label: String, tint: Color?, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(label)
+                .font(.title.bold())
+                .monospacedDigit()
+                .frame(maxWidth: .infinity)
+                .frame(height: 56)
+                .background(KidPalette.card)
                 .foregroundStyle(.primary)
                 .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 .overlay(
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .stroke(Color.black.opacity(0.06), lineWidth: 1)
+                        .strokeBorder(Color.primary.opacity(KidThemeConfig.highContrast ? 0.5 : 0.18),
+                                      lineWidth: KidThemeConfig.outlineWidth)
                 )
-                .shadow(color: .black.opacity(0.08), radius: 2, y: 1)
+                .shadow(color: .black.opacity(0.12), radius: 2, y: 2)
         }
         .buttonStyle(BouncyStyle())
     }
