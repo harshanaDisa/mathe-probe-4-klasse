@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Home tab: exam countdown, quick-start, gentle tips.
+/// Home tab: personalized greeting, exam countdown, daily goal, quick-start.
 struct HomeView: View {
     @EnvironmentObject var model: AppModel
     @Binding var tab: AppTab
@@ -10,21 +10,30 @@ struct HomeView: View {
             ScrollView {
                 VStack(spacing: 18) {
                     greeting
-                    countdownCard
+                    if model.activeProfile.examDate != nil {
+                        countdownCard
+                    }
+                    dailyGoalCard
                     quickStartCard
                     tipCard
                 }
                 .padding(16)
             }
             .navigationTitle("Matheprobe Trainer")
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    ProfilePill()
+                }
+            }
         }
     }
 
     private var greeting: some View {
         VStack(spacing: 6) {
-            Text("👋 Hi!")
+            Text("\(model.activeProfile.avatar) Hallo, \(model.activeProfile.name)!")
                 .font(.largeTitle.bold())
-            Text("Bereit für die Matheprobe?")
+                .multilineTextAlignment(.center)
+            Text(model.activeProfile.rankTitle)
                 .font(.title3)
                 .foregroundStyle(.secondary)
         }
@@ -33,11 +42,13 @@ struct HomeView: View {
     }
 
     private var countdownCard: some View {
-        let days = KidPalette.daysUntilExam
+        let date = model.activeProfile.examDate ?? KidPalette.examDate
+        let days = KidPalette.daysUntil(date)
         return VStack(spacing: 4) {
             if days > 0 {
                 Text("\(days)")
                     .font(.system(size: 56, weight: .heavy, design: .rounded))
+                    .monospacedDigit()
                     .foregroundStyle(KidPalette.coral)
                 Text(days == 1 ? "Tag bis zur Matheprobe" : "Tage bis zur Matheprobe")
                     .font(.headline)
@@ -59,6 +70,53 @@ struct HomeView: View {
         .padding(.vertical, 20)
         .background(KidPalette.coralSoft)
         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .strokeBorder(KidPalette.coral, lineWidth: KidThemeConfig.outlineWidth)
+        )
+    }
+
+    private var dailyGoalCard: some View {
+        let goal = model.activeProfile.dailyGoalTasks
+        let done = model.activeProfile.tasksToday
+        let pct = goal > 0 ? min(1, Double(done) / Double(goal)) : 0
+        return HStack(spacing: 16) {
+            ZStack {
+                Circle()
+                    .strokeBorder(KidPalette.mintSoft, lineWidth: 8)
+                    .frame(width: 64, height: 64)
+                Circle()
+                    .trim(from: 0, to: pct)
+                    .stroke(KidPalette.mint, style: StrokeStyle(lineWidth: 8, lineCap: .round))
+                    .frame(width: 64, height: 64)
+                    .rotationEffect(.degrees(-90))
+                Text("\(done)/\(goal)")
+                    .font(.caption.bold())
+                    .monospacedDigit()
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Heute: \(done) / \(goal) Aufgaben")
+                    .font(.headline)
+                if done >= goal && goal > 0 {
+                    Text("Tagesziel erreicht — stark! 🎉")
+                        .font(.subheadline)
+                        .foregroundStyle(KidPalette.mint)
+                } else {
+                    Text("🔥 \(model.activeProfile.dailyStreak) Tage Serie")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            Spacer()
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity)
+        .background(KidPalette.card)
+        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .strokeBorder(KidPalette.mint.opacity(0.5), lineWidth: KidThemeConfig.outlineWidth)
+        )
     }
 
     private var quickStartCard: some View {
@@ -85,6 +143,10 @@ struct HomeView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(KidPalette.sunnySoft)
         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .strokeBorder(KidPalette.sunny, lineWidth: KidThemeConfig.outlineWidth)
+        )
     }
 
     private var tipCard: some View {
@@ -99,5 +161,9 @@ struct HomeView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(KidPalette.grapeSoft)
         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .strokeBorder(KidPalette.grape, lineWidth: KidThemeConfig.outlineWidth)
+        )
     }
 }

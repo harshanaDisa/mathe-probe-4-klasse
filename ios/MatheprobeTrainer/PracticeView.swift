@@ -17,6 +17,11 @@ struct PracticeView: View {
                 .padding(16)
             }
             .navigationTitle("Üben")
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    ProfilePill()
+                }
+            }
         }
     }
 

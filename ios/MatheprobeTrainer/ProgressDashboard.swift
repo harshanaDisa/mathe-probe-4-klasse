@@ -3,7 +3,7 @@ import SwiftUI
 /// Progress tab: per-topic stats, totals, and reset.
 struct MyProgressView: View {
     @EnvironmentObject var model: AppModel
-    @State private var confirmReset = false
+    @State private var showParentGate = false
 
     var body: some View {
         NavigationStack {
@@ -15,6 +15,9 @@ struct MyProgressView: View {
             }
             return ScrollView {
                 VStack(spacing: 14) {
+                    if model.profiles.count >= 2 {
+                        familyBoard
+                    }
                     totalsCard(correct: totals.correct, wrong: totals.wrong, sessionsText: sessionsText)
                     Text("Pro Thema")
                         .font(.headline)
@@ -27,7 +30,63 @@ struct MyProgressView: View {
                 .padding(16)
             }
             .navigationTitle("Fortschritt")
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    ProfilePill()
+                }
+            }
+            .sheet(isPresented: $showParentGate) {
+                ParentGateView(action: "Fortschritt zurücksetzen", onPassed: {
+                    showParentGate = false
+                    model.resetStats()
+                })
+            }
         }
+    }
+
+    /// Positive, non-shaming comparison across children (no wrong-answer counts).
+    private var familyBoard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label("Familien-Übersicht", systemImage: "house.heart.fill")
+                .font(.headline)
+                .foregroundStyle(KidPalette.bubblegum)
+            ForEach(model.profiles) { profile in
+                HStack(spacing: 12) {
+                    Text(profile.avatar).font(.title2)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(profile.name).font(.headline)
+                        Text(profile.rankTitle)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    VStack(alignment: .trailing, spacing: 2) {
+                        Text("⭐ \(profile.stars)")
+                            .font(.subheadline.bold())
+                            .foregroundStyle(KidPalette.gold)
+                        Text("🔥 \(profile.dailyStreak) Tage")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .padding(10)
+                .background(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(FavoriteColor.color(profile.favoriteColorId).opacity(0.12))
+                )
+            }
+            Text("Jede/r übt für sich — hier zählt nur, wie stark ihr alle seid! 💪")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(KidPalette.card)
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .strokeBorder(KidPalette.bubblegum.opacity(0.6), lineWidth: KidThemeConfig.outlineWidth)
+        )
     }
 
     private var sessionsText: String {
@@ -100,24 +159,10 @@ struct MyProgressView: View {
     }
 
     private var resetSection: some View {
-        Group {
-            if confirmReset {
-                VStack(spacing: 10) {
-                    Text("Wirklich alle Fortschritte löschen?")
-                        .font(.subheadline)
-                    HStack(spacing: 12) {
-                        Button("Ja, löschen") { model.resetStats(); confirmReset = false }
-                            .buttonStyle(.borderedProminent)
-                            .tint(.red)
-                        Button("Abbrechen") { confirmReset = false }
-                            .buttonStyle(.bordered)
-                    }
-                }
-            } else {
-                Button("Fortschritt zurücksetzen", role: .destructive) { confirmReset = true }
-                    .font(.subheadline)
-            }
+        Button("Fortschritt zurücksetzen", role: .destructive) {
+            showParentGate = true
         }
+        .font(.subheadline)
         .padding(.top, 8)
     }
 }

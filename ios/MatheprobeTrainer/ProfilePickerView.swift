@@ -1,5 +1,41 @@
 import SwiftUI
 
+/// Top-right navigation pill: avatar + name + chevron, tinted in the
+/// child's favorite color. Opens the "Profil wechseln" sheet.
+struct ProfilePill: View {
+    @EnvironmentObject var model: AppModel
+    @State private var showSheet = false
+
+    var body: some View {
+        Button {
+            showSheet = true
+        } label: {
+            HStack(spacing: 4) {
+                Text(model.activeProfile.avatar)
+                Text(model.activeProfile.name)
+                    .font(.subheadline.bold())
+                    .lineLimit(1)
+                Image(systemName: "chevron.down")
+                    .font(.caption2.bold())
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .background(
+                Capsule().fill(FavoriteColor.color(model.activeProfile.favoriteColorId).opacity(0.18))
+            )
+            .overlay(
+                Capsule().strokeBorder(FavoriteColor.color(model.activeProfile.favoriteColorId),
+                                      lineWidth: KidThemeConfig.outlineWidth)
+            )
+            .foregroundStyle(.primary)
+        }
+        .buttonStyle(BouncyStyle())
+        .sheet(isPresented: $showSheet) {
+            ProfilePickerView(isLaunchPicker: false)
+        }
+    }
+}
+
 /// Netflix-Kids style profile switcher. Shown as a full-screen cold-launch
 /// picker ("Wer übt heute?") or as a sheet from the profile pill.
 struct ProfilePickerView: View {
