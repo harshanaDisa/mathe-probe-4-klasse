@@ -18,6 +18,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.chanuk.mathe.ios
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: U38ZW5P9FK
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Matheprobe
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
