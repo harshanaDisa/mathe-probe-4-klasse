@@ -15,7 +15,7 @@ struct MyProgressView: View {
             }
             return ScrollView {
                 VStack(spacing: 14) {
-                    totalsCard(correct: totals.correct, wrong: totals.wrong)
+                    totalsCard(correct: totals.correct, wrong: totals.wrong, sessionsText: sessionsText)
                     Text("Pro Thema")
                         .font(.headline)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -30,7 +30,14 @@ struct MyProgressView: View {
         .navigationTitle("Fortschritt")
     }
 
-    private func totalsCard(correct: Int, wrong: Int) -> some View {
+    private var sessionsText: String {
+        let sessions = model.statsAll().values.reduce(0) { $0 + $1.sessions }
+        let perfect = model.statsAll().values.reduce(0) { $0 + $1.perfectSessions }
+        if sessions == 0 { return "" }
+        return "🎯 \(sessions) Trainingseinheiten   ·   🏅 \(perfect) perfekt"
+    }
+
+    private func totalsCard(correct: Int, wrong: Int, sessionsText: String) -> some View {
         let total = correct + wrong
         let pct = total > 0 ? Int(Double(correct) / Double(total) * 100) : 0
         return VStack(spacing: 8) {
@@ -46,6 +53,11 @@ struct MyProgressView: View {
                     .foregroundStyle(KidPalette.coral)
             }
             .font(.subheadline)
+            if !sessionsText.isEmpty {
+                Text(sessionsText)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 20)
@@ -70,6 +82,15 @@ struct MyProgressView: View {
                 Text("🔥 \(stats.bestStreak)")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+            }
+
+            if stats.perfectSessions > 0 {
+                Text("🏅\(stats.perfectSessions)")
+                    .font(.title3)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 6)
+                    .background(Capsule().fill(KidPalette.goldSoft))
+                    .foregroundStyle(KidPalette.gold)
             }
         }
         .padding(14)

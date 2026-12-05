@@ -39,6 +39,16 @@ final class ProgressStore {
         save(obj)
     }
 
+    /// Records one finished training session for a topic.
+    func recordSession(topic: Topic, perfect: Bool) {
+        var obj = load()
+        var t = obj[topic.id] ?? TopicStats()
+        t.sessions += 1
+        if perfect { t.perfectSessions += 1 }
+        obj[topic.id] = t
+        save(obj)
+    }
+
     func reset() {
         UserDefaults.standard.removeObject(forKey: key)
     }

@@ -77,4 +77,6 @@ struct TopicStats: Codable {
     var correct: Int = 0
     var wrong: Int = 0
     var bestStreak: Int = 0
+    var sessions: Int = 0
+    var perfectSessions: Int = 0
 }

@@ -118,6 +118,7 @@ final class AppModel: ObservableObject {
         let nextIndex = taskIndex + 1
         if nextIndex >= tasks.count {
             if case .training(let topic) = screen {
+                store.recordSession(topic: topic, perfect: score >= tasks.count)
                 screen = .summary(topic, score: score, total: tasks.count)
             }
             statsVersion += 1

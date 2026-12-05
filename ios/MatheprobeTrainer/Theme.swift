@@ -16,6 +16,8 @@ enum KidPalette {
     static let bubblegumSoft = Color(red: 1.00, green: 0.89, blue: 0.94)
     static let seafoam = Color(red: 0.20, green: 0.72, blue: 0.70)
     static let seafoamSoft = Color(red: 0.85, green: 0.95, blue: 0.94)
+    static let gold = Color(red: 0.95, green: 0.70, blue: 0.10)
+    static let goldSoft = Color(red: 1.00, green: 0.95, blue: 0.78)
 
     /// Signature color per topic; used on tiles, detail views, and the dashboard.
     static func color(for topic: Topic) -> Color {
