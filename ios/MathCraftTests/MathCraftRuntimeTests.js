@@ -43,7 +43,7 @@ function createClassList(initialClasses = []) {
 // Overlays that start hidden in index.html
 const HIDDEN_AT_BOOT = new Set([
   'pauseOverlay', 'overOverlay', 'questionOverlay', 'feedbackCard',
-  'craftPicker', 'refillPill'
+  'craftPicker', 'refillPill', 'cancelBtn', 'goldRauschLine'
 ]);
 
 function createElement(id) {
@@ -701,4 +701,117 @@ test('a completed blueprint offers no further question', () => {
   assert.equal(runtime.window.MathCraft._test.state().queueLength, 0, 'no question consumed');
   assert.equal(runtime.elements.get('questionOverlay').classList.contains('hidden'), true, 'no prompt opened');
   assert.equal(runtime.elements.get('feedbackCard').classList.contains('hidden'), false, 'toast shown');
+});
+test('Abenteuer: tapping a slime starts a duel; a correct answer zaps it', () => {
+  const runtime = createRuntime();
+  runtime.window.MathCraft._test.setMode('abenteuer');
+  runtime.elements.get('startBtn').click();
+  runtime.advanceFrames(10);
+  assert.equal(runtime.window.MathCraft._test.state().slimes, 3, 'three slimes spawned');
+
+  // duel the first slime
+  runtime.window.MathCraft.enqueueQuestions([makeQuestion()]);
+  assert.equal(runtime.window.MathCraft._test.duelSlimeAt(0), true);
+  assert.equal(runtime.elements.get('questionOverlay').classList.contains('hidden'), false);
+  runtime.elements.get('ans1').click();
+  runtime.advanceFrames(130);
+
+  const result = runtime.messages.find((m) => m.type === 'mathResult');
+  assert.ok(result, 'mathResult sent');
+  assert.equal(result.correct, true);
+  assert.equal(result.source, 'slime');
+  assert.equal(runtime.window.MathCraft._test.state().slimes, 2, 'slime zapped');
+
+  // reward: +4 glowstone in the hotbar
+  let glow = 0;
+  for (let i = 0; i < 8; i += 1) {
+    const slot = runtime.window.MathCraft._test.inventorySlot(i);
+    if (slot.id === B.GLOWSTONE) glow += slot.count;
+  }
+  assert.ok(glow >= 4, 'glowstone reward granted');
+  // duel score bonus on top of the answer score
+  assert.ok(runtime.window.MathCraft._test.state().score >= 250, 'duel score added');
+});
+
+test('3-streak Gold-Rausch doubles craft bundles and mined drops for 30 s', () => {
+  const runtime = createRuntime();
+  runtime.elements.get('startBtn').click();
+  runtime.advanceFrames(10);
+
+  // three correct answers in a row (craft bundles) → streak 3 → Gold-Rausch
+  for (let i = 0; i < 3; i += 1) {
+    runtime.window.MathCraft.enqueueQuestions([makeQuestion()]);
+    runtime.window.MathCraft._test.chooseBundle(0);
+    runtime.elements.get('ans1').click();
+    runtime.advanceFrames(130);
+  }
+  const state = runtime.window.MathCraft._test.state();
+  assert.equal(state.streak, 3);
+  assert.ok(state.goldRausch > 25 && state.goldRausch <= 30, 'Gold-Rausch active: ' + state.goldRausch);
+  assert.equal(runtime.elements.get('goldRauschLine').classList.contains('hidden'), false, 'pill visible');
+
+  // 4th bundle during Gold-Rausch → +24 instead of +12
+  const countPlanks = () => {
+    let total = 0;
+    for (let i = 0; i < 8; i += 1) {
+      const slot = runtime.window.MathCraft._test.inventorySlot(i);
+      if (slot.id === B.PLANK) total += slot.count;
+    }
+    return total;
+  };
+  const plankBefore = countPlanks();
+  runtime.window.MathCraft.enqueueQuestions([makeQuestion()]);
+  runtime.window.MathCraft._test.chooseBundle(0);
+  runtime.elements.get('ans1').click();
+  runtime.advanceFrames(130);
+  assert.equal(countPlanks() - plankBefore, 24, 'bundle doubled during Gold-Rausch');
+
+  // mined blocks drop ×2 during Gold-Rausch (find stone at y=1)
+  let stonePos = null;
+  for (let z = 2; z < 30 && !stonePos; z += 1) {
+    for (let x = 2; x < 30; x += 1) {
+      if (runtime.window.MathCraft._test.getBlock(x, 1, z) === B.STONE) { stonePos = [x, z]; break; }
+    }
+  }
+  assert.ok(stonePos, 'a stone block exists at y=1');
+  const countStone = () => {
+    let total = 0;
+    for (let i = 0; i < 8; i += 1) {
+      const slot = runtime.window.MathCraft._test.inventorySlot(i);
+      if (slot.id === B.STONE) total += slot.count;
+    }
+    return total;
+  };
+  const stoneBefore = countStone();
+  assert.equal(runtime.window.MathCraft._test.mineAt(stonePos[0], 1, stonePos[1]), true);
+  assert.equal(countStone() - stoneBefore, 2, 'mined drop doubled');
+});
+
+test('Kreativ cancel button dismisses the question; Abenteuer hides it', () => {
+  const runtime = createRuntime();
+
+  // Kreativ: cancel is offered, question returns to the queue, no score change
+  runtime.window.MathCraft.enqueueQuestions([makeQuestion()]);
+  runtime.window.MathCraft._test.chooseBundle(0);
+  assert.equal(runtime.elements.get('questionOverlay').classList.contains('hidden'), false);
+  assert.equal(runtime.elements.get('cancelBtn').classList.contains('hidden'), false, 'cancel visible in Kreativ');
+
+  const scoreBefore = runtime.window.MathCraft._test.state().score;
+  runtime.elements.get('cancelBtn').click();
+  assert.equal(runtime.elements.get('questionOverlay').classList.contains('hidden'), true, 'overlay closed');
+  assert.equal(runtime.window.MathCraft._test.state().queueLength, 1, 'question returned to queue');
+  assert.equal(runtime.window.MathCraft._test.state().score, scoreBefore, 'no score change');
+
+  // tapping again re-opens the same question
+  runtime.window.MathCraft._test.chooseBundle(0);
+  assert.equal(runtime.elements.get('questionOverlay').classList.contains('hidden'), false, 're-opened');
+  runtime.elements.get('ans1').click();
+  runtime.advanceFrames(130);
+
+  // Abenteuer: no cancel button — hearts cannot be dodged
+  runtime.window.MathCraft._test.setMode('abenteuer');
+  runtime.window.MathCraft.enqueueQuestions([makeQuestion()]);
+  runtime.window.MathCraft._test.chooseBundle(0);
+  assert.equal(runtime.elements.get('questionOverlay').classList.contains('hidden'), false);
+  assert.equal(runtime.elements.get('cancelBtn').classList.contains('hidden'), true, 'cancel hidden in Abenteuer');
 });

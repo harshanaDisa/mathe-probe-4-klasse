@@ -101,6 +101,7 @@
   var modeKreativBtn = $('modeKreativ'), modeAbenteuerBtn = $('modeAbenteuer');
   var compassLineEl = $('compassLine');
   var craftBtnEl = $('craftBtn'), craftPickerEl = $('craftPicker'), refillPillEl = $('refillPill');
+  var goldRauschLineEl = $('goldRauschLine'), cancelBtnEl = $('cancelBtn');
 
   // ---------------------------------------------------------------- texture atlas
   var atlasCanvas = null, atlasTexture = null;
@@ -605,6 +606,17 @@
   var beaconBob = [];      // [{obj, baseY, phase}]
   var beaconPhase = 0;
   var compassTimer = 0;
+  var goldRauschTimer = 0; // 3-streak "Gold-Rausch": 30 s of double drops
+
+  function updateGoldRauschPill() {
+    if (!goldRauschLineEl) return;
+    if (goldRauschTimer > 0) {
+      goldRauschLineEl.textContent = '🔥 GOLD-RAUSCH 2×: ' + Math.ceil(goldRauschTimer) + 's';
+      goldRauschLineEl.classList.remove('hidden');
+    } else {
+      goldRauschLineEl.classList.add('hidden');
+    }
+  }
 
   function surfaceY(x, z) {
     for (var y = WORLD_Y - 1; y >= 0; y--) {
@@ -1196,6 +1208,9 @@
             var ci = raycastCubes();
             if (ci >= 0) answerQuestion(ci);
           } else {
+            // Tap a slime → duel (1 math question, correct answer zaps it)
+            var slime = findSlimeTarget();
+            if (slime) { startQuestion({ kind: 'slime', slime: slime }); return; }
             var hit = raycastVoxel(REACH);
             if (hit) mineTarget(hit);
           }
@@ -1227,6 +1242,9 @@
         if (ci >= 0) answerQuestion(ci);
         return;
       }
+      // Tap a slime → duel; otherwise mine the targeted block
+      var slime = findSlimeTarget();
+      if (slime) { startQuestion({ kind: 'slime', slime: slime }); return; }
       mineTarget(raycastVoxel(REACH));
     });
     bindBtn('placeBtn', function () {
@@ -1381,7 +1399,7 @@
     }
     setBlockWithEdit(hit.x, hit.y, hit.z, B.AIR);
     spawnParticles(hit.x + 0.5, hit.y + 0.5, hit.z + 0.5, id, 10);
-    addToInventory(id, 1);
+    addToInventory(id, goldRauschTimer > 0 ? 2 : 1); // Gold-Rausch doubles drops
     blocksMined++;
     send('blockEvent', { action: 'mine' });
   }
@@ -1558,7 +1576,9 @@
     blocksMined = 0; blocksPlaced = 0;
     score = 0; streakCount = 0; bestStreak = 0;
     oreTimer = 0;
+    goldRauschTimer = 0;
     pendingContext = null;
+    updateGoldRauschPill();
     hideCraftPicker();
     hideRefillPill();
     initInventory();
@@ -1709,6 +1729,39 @@
     }
   }
 
+  // Tap a slime to duel: 1 math question; a correct answer zaps that slime
+  // into +4 GLOWSTONE + stars + particles (Abenteuer only).
+  function findSlimeTarget() {
+    if (gameMode !== 'abenteuer') return null;
+    var fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw);
+    var best = null, bestD = Infinity;
+    for (var i = 0; i < slimes.length; i++) {
+      var s = slimes[i];
+      var dx = s.mesh.position.x - player.x, dz = s.mesh.position.z - player.z;
+      var d = Math.sqrt(dx * dx + dz * dz);
+      if (d > 5) continue; // duel range
+      var dot = (dx * fx + dz * fz) / (d || 1);
+      if (dot < 0.35) continue; // must be roughly in front of the player
+      if (d < bestD) { bestD = d; best = s; }
+    }
+    return best;
+  }
+
+  function duelSlime(slime) {
+    var idx = slimes.indexOf(slime);
+    if (idx < 0) return;
+    var p = slime.mesh.position;
+    spawnParticles(p.x, p.y + 0.3, p.z, B.GLOWSTONE, 14);
+    scene.remove(slime.mesh);
+    disposeGroup(slime.mesh);
+    slimes.splice(idx, 1);
+    addToInventory(B.GLOWSTONE, 4);
+    renderHotbar();
+    score += 150;
+    updateHUD();
+    feedbackOverride = { title: '⚔️ Slime besiegt!', answer: '+4 Leuchtstein', hint: 'Starke Mathe!' };
+  }
+
   // Correct answer zaps nearby slimes into bonus blocks.
   function zapSlimes() {
     for (var i = 0; i < slimes.length; i++) {
@@ -1729,6 +1782,7 @@
   var answerCubes = [];
   var questionShownAt = 0;
   var feedbackTimer = null;
+  var feedbackOverride = null; // {title, answer, hint} — set by context rewards (slime duel, finished blueprint)
   var CUBE_COLORS = [0xd4453a, 0x2b6fd4, 0x3d9432]; // match ans0/ans1/ans2
 
   function setupQuestionButtons() {
@@ -1742,6 +1796,28 @@
         ansEls[idx].addEventListener('click', handler);
       })(i);
     }
+    if (cancelBtnEl) {
+      cancelBtnEl.addEventListener('touchstart', function (e) {
+        e.preventDefault(); e.stopPropagation(); cancelQuestion();
+      }, { passive: false });
+      cancelBtnEl.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation(); cancelQuestion();
+      });
+    }
+  }
+
+  // Kreativ-only cancel: the question goes back to the front of the queue,
+  // so the next tap on the same target re-opens it. Never in Abenteuer.
+  function cancelQuestion() {
+    if (!activeQuestion || gameMode !== 'kreativ') return;
+    var q = activeQuestion.q;
+    questionQueue.unshift(q);
+    activeQuestion = null;
+    questionOverlay.classList.add('hidden');
+    feedbackCard.classList.add('hidden');
+    clearAnswerCubes();
+    hideCraftPicker();
+    hideRefillPill();
   }
 
   // Unified question state machine: one entry point for every math trigger —
@@ -1777,6 +1853,8 @@
     }
     questionOverlay.classList.remove('hidden');
     feedbackCard.classList.add('hidden');
+    // Kreativ: accidental taps can be cancelled. Abenteuer: no heart dodging.
+    if (cancelBtnEl) cancelBtnEl.classList.toggle('hidden', gameMode !== 'kreativ');
     hideCraftPicker();
     hideRefillPill();
     spawnAnswerCubes(q);
@@ -1918,6 +1996,12 @@
       if (streakCount > bestStreak) bestStreak = streakCount;
       score += 100 * streakCount;
       oreCorrect++;
+      // 3-streak "Gold-Rausch": 30 s of double drops (mining + craft bundles).
+      if (streakCount >= 3 && goldRauschTimer <= 0) {
+        goldRauschTimer = 30;
+        spawnParticles(player.x, player.y + 1.2, player.z, B.GLOWSTONE, 18);
+        updateGoldRauschPill();
+      }
       applyCorrectContext(ctx);
       showFeedback(true, q);
     } else {
@@ -1959,22 +2043,29 @@
       updateCompass();
       if (gameMode === 'abenteuer') zapSlimes();
     } else if (ctx.kind === 'craft') {
+      var mult = goldRauschTimer > 0 ? 2 : 1; // Gold-Rausch doubles crafted bundles
       if (ctx.bundle) {
-        addToInventory(ctx.bundle.block, ctx.bundle.count);
+        addToInventory(ctx.bundle.block, ctx.bundle.count * mult);
         renderHotbar();
       } else if (typeof ctx.refill === 'number') {
         var slot = inventory[ctx.refill];
         if (slot) {
           slot.id = ctx.blockType;
-          slot.count = 10;
+          slot.count = 10 * mult;
           renderHotbar();
         }
       }
     } else if (ctx.kind === 'blueprint') {
       stampBlueprintLayer(ctx.bp, ctx.layer);
       if (blueprintBuiltCount(ctx.bp) >= ctx.bp.layers.length) {
-        showToast(ctx.bp.emoji + ' ' + ctx.bp.name + ' ist fertig! 🎉', 'Supergebaut!', 'Baue weiter oder starte eine neue Insel.');
+        feedbackOverride = {
+          title: ctx.bp.emoji + ' ' + ctx.bp.name + ' ist fertig! 🎉',
+          answer: 'Supergebaut!',
+          hint: 'Baue weiter oder starte eine neue Insel.'
+        };
       }
+    } else if (ctx.kind === 'slime') {
+      duelSlime(ctx.slime);
     }
   }
 
@@ -1991,14 +2082,20 @@
   }
 
   function showFeedback(correct, q) {
-    showToast(
-      correct ? 'Richtig! ⭐' : 'Fast! 💪',
-      'Richtig ist: ' + q.options[q.correctLane],
-      q.hint ? q.hint : '',
-      function () {
-        if (activeQuestion && activeQuestion.phase === 'feedback') activeQuestion = null;
-      }
-    );
+    var title, answer, hint;
+    if (feedbackOverride) {
+      title = feedbackOverride.title;
+      answer = feedbackOverride.answer;
+      hint = feedbackOverride.hint;
+      feedbackOverride = null;
+    } else {
+      title = correct ? 'Richtig! ⭐' : 'Fast! 💪';
+      answer = 'Richtig ist: ' + q.options[q.correctLane];
+      hint = q.hint ? q.hint : '';
+    }
+    showToast(title, answer, hint, function () {
+      if (activeQuestion && activeQuestion.phase === 'feedback') activeQuestion = null;
+    });
   }
 
   function gameOver(title) {
@@ -2256,7 +2353,9 @@
           hearts: hearts, oreCorrect: oreCorrect, oreWrong: oreWrong,
           score: score, streak: streakCount, bestStreak: bestStreak,
           blocksMined: blocksMined, blocksPlaced: blocksPlaced,
-          queueLength: questionQueue.length
+          queueLength: questionQueue.length,
+          goldRausch: Math.round(goldRauschTimer * 10) / 10,
+          slimes: slimes.length
         };
       },
       player: function () { return { x: player.x, y: player.y, z: player.z }; },
@@ -2286,6 +2385,17 @@
         mineTarget({ x: bp.pos.x, y: bp.pos.y, z: bp.pos.z, id: B.PEDESTAL, px: bp.pos.x, py: bp.pos.y + 1, pz: bp.pos.z });
         return true;
       },
+      duelSlimeAt: function (i) {
+        if (!slimes[i]) return false;
+        startQuestion({ kind: 'slime', slime: slimes[i] });
+        return true;
+      },
+      mineAt: function (x, y, z) {
+        var id = getBlock(x, y, z);
+        if (id === B.AIR) return false;
+        mineTarget({ x: x, y: y, z: z, id: id, px: x, py: y + 1, pz: z });
+        return true;
+      },
       placeEmptyRefill: function () { showRefillPill(); return !refillPillEl.classList.contains('hidden'); },
       tapRefill: function () { startRefillQuestion(); }
     }
@@ -2301,8 +2411,9 @@
       movePlayer(dt);
       updateSlimes(dt);
       replenishOres(dt);
+      if (goldRauschTimer > 0) goldRauschTimer = Math.max(0, goldRauschTimer - dt);
       compassTimer += dt;
-      if (compassTimer >= 0.5) { compassTimer = 0; updateCompass(); }
+      if (compassTimer >= 0.5) { compassTimer = 0; updateCompass(); updateGoldRauschPill(); }
     }
     updateBeaconBob(dt);
     updateHighlight();

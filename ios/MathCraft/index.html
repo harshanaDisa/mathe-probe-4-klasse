@@ -47,6 +47,8 @@
   #statLine { font-size: 15px; font-weight: 700; margin-top: 3px; }
   #heartsLine { font-size: 16px; margin-top: 2px; letter-spacing: 2px; }
   #compassLine { font-size: 14px; font-weight: 700; margin-top: 3px; color: #9fe8ff; }
+  #goldRauschLine { font-size: 14px; font-weight: 800; margin-top: 3px; color: #ffd23a; }
+  #goldRauschLine.hidden { display: none; }
 
   /* ---------- Hotbar ---------- */
   #hotbar {
@@ -112,6 +114,13 @@
   #ans1 { background: #2b6fd4; }
   #ans2 { background: #3d9432; }
   .ansCard:active { filter: brightness(1.3); }
+  #cancelBtn {
+    margin-top: 10px; width: 100%; padding: 10px;
+    background: rgba(255, 255, 255, 0.16); border: 2px solid rgba(255,255,255,0.6);
+    border-radius: 12px; color: #fff; font-size: 16px; font-weight: 800;
+  }
+  #cancelBtn:active { filter: brightness(1.3); }
+  #cancelBtn.hidden { display: none; }
 
   /* ---------- Werkbank picker & refill pill ---------- */
   #craftPicker {
@@ -190,6 +199,8 @@
   body.hc #ans1 { background: #0043d4; }
   body.hc #ans2 { background: #007200; }
   body.hc #compassLine { color: #ffea00; }
+  body.hc #goldRauschLine { color: #ffea00; }
+  body.hc #cancelBtn { background: #000; border-color: #ffea00; }
   body.hc #craftPicker, body.hc #refillPill { background: #000; border-color: #ffea00; }
   body.hc .bundleBtn { background: #0043d4; border-color: #ffea00; }
 </style>
@@ -208,6 +219,7 @@
       <div id="statLine">⭐ 0 · 🔥 0 · Punkte 0</div>
       <div id="heartsLine">❤️❤️❤️</div>
       <div id="compassLine">🧭 —</div>
+      <div id="goldRauschLine" class="hidden">🔥 GOLD-RAUSCH 2×</div>
     </div>
   </div>
 
@@ -244,6 +256,7 @@
         <button class="ansCard" id="ans1"><div class="num">2</div><div class="val">?</div></button>
         <button class="ansCard" id="ans2"><div class="num">3</div><div class="val">?</div></button>
       </div>
+      <button id="cancelBtn" class="hidden">❌ Abbrechen</button>
     </div>
   </div>
 
