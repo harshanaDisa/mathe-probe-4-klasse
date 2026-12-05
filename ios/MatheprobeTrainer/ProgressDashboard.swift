@@ -58,7 +58,7 @@ struct MyProgressView: View {
             Label("Sicherung", systemImage: "square.and.arrow.up")
                 .font(.headline)
                 .foregroundStyle(KidPalette.seafoam)
-            Text("Exportiert alle Kinder mit Punkten, Sternen, Serien und Abzeichen als JSON-Datei.")
+            Text("Exportiert alle Kinder mit Punkten, Sternen, Serien, Abzeichen und der Zeit pro Aufgabe als JSON-Datei.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             Button {
@@ -88,6 +88,8 @@ struct MyProgressView: View {
         do {
             let doc = ProgressExporter.document(profiles: model.profiles) { id in
                 model.profileStore.stats(for: id)
+            } taskTimesFor: { id in
+                model.profileStore.taskTimes(for: id)
             }
             exportFile = ExportFile(url: try ProgressExporter.writeJSON(doc))
             exportError = nil

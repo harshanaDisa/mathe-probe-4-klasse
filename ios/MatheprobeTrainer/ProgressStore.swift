@@ -1,5 +1,12 @@
 import Foundation
 
+/// One answered task with the seconds the child spent on it.
+struct TaskTimeRecord: Codable {
+    let topicId: String
+    let answeredAt: Date
+    let seconds: Int
+}
+
 /// Persists per-topic training stats as JSON, scoped to one child profile
 /// (UserDefaults key `v2_stats_<uuid>`). Delegates storage to ProfileStore.
 final class ProgressStore {
@@ -41,6 +48,18 @@ final class ProgressStore {
         save(obj)
     }
 
+    /// Records how long one task took (from display until submit).
+    func recordTaskTime(topic: Topic, seconds: Int) {
+        var list = store.taskTimes(for: profileId)
+        list.append(TaskTimeRecord(topicId: topic.id, answeredAt: Date(), seconds: seconds))
+        store.saveTaskTimes(list, for: profileId)
+    }
+
+    /// All recorded task times for this child (oldest first).
+    func taskTimes() -> [TaskTimeRecord] {
+        store.taskTimes(for: profileId)
+    }
+
     /// Records one finished training session for a topic.
     func recordSession(topic: Topic, perfect: Bool) {
         var obj = load()
@@ -53,5 +72,6 @@ final class ProgressStore {
 
     func reset() {
         store.resetStats(for: profileId)
+        store.resetTaskTimes(for: profileId)
     }
 }

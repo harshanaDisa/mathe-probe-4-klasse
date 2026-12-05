@@ -6,6 +6,7 @@ import Foundation
 ///   v2_active_profile_id    → UUID string
 ///   v2_show_launch_picker   → Bool
 ///   v2_stats_<uuid>         → JSON [String: TopicStats]
+///   v2_tasktimes_<uuid>     → JSON [TaskTimeRecord]
 /// Legacy "stats" key is preserved read-only after migration.
 final class ProfileStore {
 
@@ -74,6 +75,7 @@ final class ProfileStore {
         list.removeAll { $0.id == id }
         saveProfiles(list)
         defaults.removeObject(forKey: "v2_stats_\(id.uuidString)")
+        defaults.removeObject(forKey: "v2_tasktimes_\(id.uuidString)")
         if activeProfileId == id {
             defaults.removeObject(forKey: activeKey)
         }
@@ -98,6 +100,29 @@ final class ProfileStore {
 
     func resetStats(for profileId: UUID) {
         defaults.removeObject(forKey: statsKey(for: profileId))
+    }
+
+    // MARK: Task times scoped per profile
+    // One entry per answered task: topic, submit time, seconds spent.
+
+    func taskTimesKey(for profileId: UUID) -> String { "v2_tasktimes_\(profileId.uuidString)" }
+
+    func taskTimes(for profileId: UUID) -> [TaskTimeRecord] {
+        guard let data = defaults.data(forKey: taskTimesKey(for: profileId)),
+              let list = try? JSONDecoder().decode([TaskTimeRecord].self, from: data)
+        else { return [] }
+        return list
+    }
+
+    /// Keeps only the newest 500 entries so storage stays small.
+    func saveTaskTimes(_ records: [TaskTimeRecord], for profileId: UUID) {
+        if let data = try? JSONEncoder().encode(Array(records.suffix(500))) {
+            defaults.set(data, forKey: taskTimesKey(for: profileId))
+        }
+    }
+
+    func resetTaskTimes(for profileId: UUID) {
+        defaults.removeObject(forKey: taskTimesKey(for: profileId))
     }
 
     // MARK: Migration from v1.1 (zero data loss)

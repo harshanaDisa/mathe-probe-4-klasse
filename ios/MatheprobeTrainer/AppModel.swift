@@ -114,6 +114,8 @@ final class AppModel: ObservableObject {
     @Published var missedTasks: [Task] = []
     /// True while a mistake-retry session runs (awards Fehler-Bezwinger when clean).
     @Published var isRetrySession: Bool = false
+    /// When the current task was shown — used to measure time per task.
+    private var taskStartedAt: Date?
 
     // stats for home screen
     @Published var statsVersion: Int = 0
@@ -160,6 +162,7 @@ final class AppModel: ObservableObject {
         checked = false
         missedTasks = []
         answers = Array(repeating: "", count: tasks.first?.slotCount ?? 1)
+        taskStartedAt = Date()
         rollDayIfNeeded()
         screen = .training(topic)
     }
@@ -180,6 +183,13 @@ final class AppModel: ObservableObject {
             missedTasks.append(task)
         }
         store.record(topic: task.topic, correct: result.correct, streak: streak)
+        // Time per task: seconds from display until submit (capped at one hour
+        // so a suspended app doesn't produce nonsense values).
+        if let start = taskStartedAt {
+            let elapsed = min(3600, max(0, Int(Date().timeIntervalSince(start))))
+            store.recordTaskTime(topic: task.topic, seconds: elapsed)
+        }
+        taskStartedAt = nil
         bumpTasksToday()
         let profile = activeProfile
         if result.correct {
@@ -202,6 +212,7 @@ final class AppModel: ObservableObject {
         } else {
             taskIndex = nextIndex
             answers = Array(repeating: "", count: currentTask?.slotCount ?? 1)
+            taskStartedAt = Date()
         }
     }
 

@@ -8,6 +8,24 @@ struct ChildProgressExport: Codable {
     let stats: [String: TopicStats]
     let totals: TopicTotals
     let badges: [ExportedBadge]
+    /// Seconds spent per answered task (newest entries kept, max 500).
+    let taskTimes: [ExportedTaskTime]
+    /// Time aggregated per topic for a quick overview.
+    let timePerTopic: [String: TopicTimeSummary]
+}
+
+/// Seconds spent on one task, including when it was answered.
+struct ExportedTaskTime: Codable {
+    let topic: String
+    let answeredAt: Date
+    let seconds: Int
+}
+
+/// Duration aggregated per topic.
+struct TopicTimeSummary: Codable {
+    let secondsTotal: Int
+    let tasksCounted: Int
+    let avgSeconds: Int
 }
 
 /// Aggregated numbers across all topics for one child.
@@ -37,11 +55,13 @@ struct FamilyProgressExport: Codable {
 /// Builds and writes the JSON progress export.
 enum ProgressExporter {
     static let formatName = "matheprobe-progress"
-    static let formatVersion = 1
+    /// v2 adds per-task times (`taskTimes`) and per-topic durations (`timePerTopic`).
+    static let formatVersion = 2
 
     /// Build the export document for all children.
     static func document(profiles: [UserProfile],
-                         statsFor: (UUID) -> [String: TopicStats]) -> FamilyProgressExport {
+                         statsFor: (UUID) -> [String: TopicStats],
+                         taskTimesFor: (UUID) -> [TaskTimeRecord]) -> FamilyProgressExport {
         let children = profiles.map { profile in
             let stats = statsFor(profile.id)
             let totals = TopicTotals(
@@ -54,7 +74,21 @@ enum ProgressExporter {
             let badges = profile.unlockedBadges.compactMap { BadgeCatalog.badge($0) }.map {
                 ExportedBadge(id: $0.id, title: $0.title, emoji: $0.emoji)
             }
-            return ChildProgressExport(profile: profile, stats: stats, totals: totals, badges: badges)
+            let times = taskTimesFor(profile.id)
+            let taskTimes = times.map {
+                ExportedTaskTime(topic: $0.topicId, answeredAt: $0.answeredAt, seconds: $0.seconds)
+            }
+            var secondsByTopic: [String: [Int]] = [:]
+            for t in times { secondsByTopic[t.topicId, default: []].append(t.seconds) }
+            let timePerTopic = secondsByTopic.mapValues { secs in
+                let total = secs.reduce(0, +)
+                return TopicTimeSummary(secondsTotal: total,
+                                        tasksCounted: secs.count,
+                                        avgSeconds: secs.isEmpty ? 0 : total / secs.count)
+            }
+            return ChildProgressExport(profile: profile, stats: stats, totals: totals,
+                                       badges: badges, taskTimes: taskTimes,
+                                       timePerTopic: timePerTopic)
         }
         return FamilyProgressExport(format: formatName, version: formatVersion,
                                     exportedAt: Date(), children: children)
