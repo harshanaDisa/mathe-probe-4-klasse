@@ -6,7 +6,6 @@ struct MyProgressView: View {
     @State private var showParentGate = false
     @State private var exportFile: ExportFile?
     @State private var exportError: String?
-    @State private var feedbackPresentation: ProgressFeedbackPresentation?
 
     var body: some View {
         NavigationStack {
@@ -30,7 +29,6 @@ struct MyProgressView: View {
                     }
                     badgesShelf
                     exportSection
-                    feedbackSection
                     resetSection
                 }
                 .padding(16)
@@ -100,64 +98,6 @@ struct MyProgressView: View {
         }
     }
 
-    private var feedbackSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Label("Feedback & Wünsche", systemImage: "bubble.left.and.bubble.right")
-                .font(.headline)
-                .foregroundStyle(KidPalette.sky)
-            Text("Melde Fehler mit Bildschirmfoto oder schlage neue Aufgaben vor. Fotos, Dateien und Sprachnotizen sind möglich.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            Button {
-                let screenshot = FeedbackScreenCapture.jpeg()
-                feedbackPresentation = .report(.bug, screenshot, screenshot == nil)
-            } label: {
-                Label("Fehler melden", systemImage: "ladybug")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.borderedProminent)
-            .tint(KidPalette.coral)
-
-            Button {
-                feedbackPresentation = .report(.feature, nil, false)
-            } label: {
-                Label("Wunsch / Idee senden", systemImage: "lightbulb")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.bordered)
-            .tint(KidPalette.sky)
-
-            Button {
-                feedbackPresentation = .settings
-            } label: {
-                Label("Privates GitHub-Repo einrichten", systemImage: "lock.shield")
-                    .font(.caption)
-            }
-            .buttonStyle(.plain)
-            .foregroundStyle(.secondary)
-        }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(KidPalette.card)
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .strokeBorder(KidPalette.sky.opacity(0.5), lineWidth: KidThemeConfig.outlineWidth)
-        )
-        .sheet(item: $feedbackPresentation) { presentation in
-            switch presentation {
-            case .report(let kind, let screenshot, let captureFailed):
-                FeedbackSheet(
-                    initialKind: kind,
-                    screenshotData: screenshot,
-                    screenshotCaptureFailed: captureFailed
-                )
-            case .settings:
-                FeedbackSettingsView()
-            }
-        }
-    }
-
     /// Positive, non-shaming comparison across children (no wrong-answer counts).
     private var familyBoard: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -203,17 +143,6 @@ struct MyProgressView: View {
         )
     }
 
-    private enum ProgressFeedbackPresentation: Identifiable {
-        case report(FeedbackKind, Data?, Bool)
-        case settings
-
-        var id: String {
-            switch self {
-            case .report(let kind, _, _): return "report-\(kind.id)"
-            case .settings: return "settings"
-            }
-        }
-    }
     private var sessionsText: String {
         let sessions = model.statsAll().values.reduce(0) { $0 + $1.sessions }
         let perfect = model.statsAll().values.reduce(0) { $0 + $1.perfectSessions }

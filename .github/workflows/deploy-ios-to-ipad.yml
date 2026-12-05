@@ -1,0 +1,52 @@
+name: Deploy iOS to connected iPad
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ipad-deployment
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, macOS, ios-device]
+    timeout-minutes: 45
+    env:
+      IOS_DEVICE_UDID: ${{ secrets.IOS_DEVICE_UDID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Check device configuration
+        run: |
+          if [[ -z "$IOS_DEVICE_UDID" ]]; then
+            echo "::error::Set IOS_DEVICE_UDID as a repository Actions secret."
+            exit 1
+          fi
+          xcodebuild -version
+
+      - name: Test on connected iPad
+        run: |
+          xcodebuild test \
+            -project ios/MatheprobeTrainer.xcodeproj \
+            -scheme MatheprobeTrainer \
+            -configuration Debug \
+            -destination "platform=iOS,id=${IOS_DEVICE_UDID}" \
+            -derivedDataPath "${RUNNER_TEMP}/MatheprobeDerivedData" \
+            -allowProvisioningUpdates
+
+      - name: Install app on connected iPad
+        run: |
+          app_path="${RUNNER_TEMP}/MatheprobeDerivedData/Build/Products/Debug-iphoneos/MatheprobeTrainer.app"
+          if [[ ! -d "$app_path" ]]; then
+            echo "::error::Build did not produce MatheprobeTrainer.app."
+            exit 1
+          fi
+          xcrun devicectl device install app \
+            --device "$IOS_DEVICE_UDID" \
+            "$app_path"
