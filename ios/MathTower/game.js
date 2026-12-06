@@ -1338,6 +1338,28 @@
   // ---------------------------------------------------------------- rendering
   var personalBest = 0;
 
+  // --- Baked 3D sprites (Blender MCP pipeline) with procedural fallback ---
+  var SPRITES = {};
+  var SPRITE_NAMES = ['tower_arrow_1', 'tower_arrow_2', 'tower_arrow_3',
+    'tower_ice_1', 'tower_ice_2', 'tower_ice_3',
+    'tower_cannon_1', 'tower_cannon_2', 'tower_cannon_3',
+    'tower_bolt_1', 'tower_bolt_2', 'tower_bolt_3',
+    'enemy_slime', 'enemy_sprinter', 'enemy_golem', 'enemy_boss', 'castle'];
+  function loadSprites() {
+    if (typeof Image !== 'function') return; // headless test sandbox keeps procedural fallback
+    SPRITE_NAMES.forEach(function (n) {
+      var img = new Image();
+      img.onload = function () { SPRITES[n] = img; };
+      img.src = 'assets/sprites/' + n + '.png';
+    });
+  }
+  function drawSprite(name, cx, cy, size) {
+    var s = SPRITES[name];
+    if (!s || !s.complete || !s.naturalWidth) return false;
+    ctx.drawImage(s, cx - size / 2, cy - size / 2, size, size);
+    return true;
+  }
+
   function draw() {
     var m = MAPS[mapId];
     var g = geometry();
@@ -1383,8 +1405,11 @@
 
     // castle
     var castle = m.waypoints[m.waypoints.length - 1];
-    ctx.font = Math.floor(g.tile * 0.8) + 'px -apple-system, sans-serif';
-    ctx.fillText('🏰', g.ox + (castle[0] + 0.5) * g.tile, g.oy + (castle[1] + 0.5) * g.tile);
+    if (!drawSprite('castle', g.ox + (castle[0] + 0.5) * g.tile,
+                    g.oy + (castle[1] + 0.5) * g.tile - g.tile * 0.1, g.tile * 1.7)) {
+      ctx.font = Math.floor(g.tile * 0.8) + 'px -apple-system, sans-serif';
+      ctx.fillText('🏰', g.ox + (castle[0] + 0.5) * g.tile, g.oy + (castle[1] + 0.5) * g.tile);
+    }
 
     // range preview (build mode hover / inspector selection)
     var previewTower = null, previewType = null;
@@ -1414,8 +1439,10 @@
       x = g.ox + (t.col + 0.5) * g.tile; y = g.oy + (t.row + 0.5) * g.tile;
       ctx.fillStyle = 'rgba(10, 16, 50, 0.35)';
       ctx.fillRect(x - g.tile * 0.36, y + g.tile * 0.28, g.tile * 0.72, g.tile * 0.1);
-      ctx.font = Math.floor(g.tile * 0.62) + 'px -apple-system, sans-serif';
-      ctx.fillText(TOWERS[t.type].emoji, x, y - g.tile * 0.05);
+      if (!drawSprite('tower_' + t.type + '_' + t.level, x, y - g.tile * 0.08, g.tile * 1.05)) {
+        ctx.font = Math.floor(g.tile * 0.62) + 'px -apple-system, sans-serif';
+        ctx.fillText(TOWERS[t.type].emoji, x, y - g.tile * 0.05);
+      }
       // level pips
       ctx.fillStyle = '#ffea00';
       for (var pip = 0; pip < t.level; pip++) {
@@ -1429,22 +1456,25 @@
       var def = ENEMIES[e.type];
       x = g.ox + e.x * g.tile; y = g.oy + e.y * g.tile;
       var r = (e.boss ? 0.42 : e.type === 'sprinter' ? 0.24 : 0.3) * g.tile;
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fillStyle = def.color;
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(10, 16, 50, 0.6)';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      // eyes
-      ctx.fillStyle = '#101632';
-      ctx.fillRect(x - r * 0.35, y - r * 0.25, r * 0.16, r * 0.16);
-      ctx.fillRect(x + r * 0.19, y - r * 0.25, r * 0.16, r * 0.16);
-      // frozen / slowed tint
-      if (e.freezeTimer > 0 || e.slowTimer > 0) {
-        ctx.strokeStyle = '#9fe8ff';
+      if (!drawSprite('enemy_' + e.type, x, y, r * 2.4)) {
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fillStyle = def.color;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(10, 16, 50, 0.6)';
         ctx.lineWidth = 2;
         ctx.stroke();
+        // eyes
+        ctx.fillStyle = '#101632';
+        ctx.fillRect(x - r * 0.35, y - r * 0.25, r * 0.16, r * 0.16);
+        ctx.fillRect(x + r * 0.19, y - r * 0.25, r * 0.16, r * 0.16);
+      }
+      // frozen / slowed tint
+      if (e.freezeTimer > 0 || e.slowTimer > 0) {
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(159, 232, 255, 0.45)';
+        ctx.fill();
       }
       // Mathe-Schild glow
       if (e.shield) {
@@ -1722,6 +1752,7 @@
   var hudTimer = 0;
 
   function boot() {
+    loadSprites();
     resize();
     setupMap('wiese');
     setupInput();

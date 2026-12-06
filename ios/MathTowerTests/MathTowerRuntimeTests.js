@@ -39,7 +39,7 @@ const HIDDEN_AT_BOOT = new Set([
   'inspector', 'buildConfirm', 'feuerPill', 'savedLine', 'cancelBtn', 'waveBtn'
 ]);
 
-function createElement(id) {
+function createElement(id, recorder) {
   const handlers = new Map();
   const queryCache = new Map();
   const attrs = new Map();
@@ -76,7 +76,7 @@ function createElement(id) {
       return queryCache.get(selector);
     },
     getContext() {
-      return createCanvasContext();
+      return createCanvasContext(recorder);
     },
     click() {
       const handler = handlers.get('click');
@@ -88,7 +88,7 @@ function createElement(id) {
   return element;
 }
 
-function createCanvasContext() {
+function createCanvasContext(recorder) {
   return {
     fillStyle: '',
     strokeStyle: '',
@@ -106,16 +106,20 @@ function createCanvasContext() {
     moveTo() {},
     lineTo() {},
     fillText() {},
-    setTransform() {}
+    setTransform() {},
+    drawImage(img, x, y, w, h) {
+      if (recorder) recorder.push({ name: img && img.src, x, y, w, h });
+    }
   };
 }
 
-function createRuntime() {
+function createRuntime(opts = {}) {
   let now = 0;
   let nextFrame = null;
   let timeoutID = 0;
   const timeouts = new Map();
   const messages = [];
+  const drawCalls = [];
   const elements = new Map();
   const windowListeners = new Map();
   const body = createElement('body');
@@ -124,12 +128,12 @@ function createRuntime() {
     hidden: false,
     getElementById(id) {
       if (!elements.has(id)) {
-        elements.set(id, createElement(id));
+        elements.set(id, createElement(id, drawCalls));
       }
       return elements.get(id);
     },
     createElement(tag) {
-      return createElement(tag);
+      return createElement(tag, drawCalls);
     },
     querySelectorAll() {
       return [];
@@ -165,6 +169,22 @@ function createRuntime() {
   });
   // Deterministic simulation: spawn order, targeting and bursts are reproducible.
   vm.runInContext('Math.random = function () { return 0.5; };', context);
+  if (opts.withSprites) {
+    // Sprite stub: image loads resolve immediately so baked sprites get used.
+    vm.runInContext(`
+      function FakeImage() { this.complete = false; this.naturalWidth = 0; this.onload = null; }
+      Object.defineProperty(FakeImage.prototype, 'src', {
+        set(value) {
+          this._src = value;
+          this.complete = true;
+          this.naturalWidth = 160;
+          if (typeof this.onload === 'function') this.onload();
+        },
+        get() { return this._src; }
+      });
+      Image = FakeImage;
+    `, context);
+  }
   window.webkit = {
     messageHandlers: {
       mathTower: {
@@ -193,6 +213,7 @@ function createRuntime() {
     elements,
     window,
     body,
+    drawCalls,
     advanceFrames(count) {
       for (let i = 0; i < count; i += 1) {
         assert.equal(typeof nextFrame, 'function', 'animation frame should be scheduled');
@@ -716,4 +737,22 @@ test('configure without a save resets a started run and summarizes it', () => {
     'start overlay visible after profile switch');
   assert.equal(runtime.ofType('sessionSummary').length, 1, 'half-played session recorded');
   assert.ok(runtime.ofType('saveRun').pop().cleared, 'stale save cleared for the new child');
+});
+
+test('baked sprites replace procedural drawing when Image is available', () => {
+  const runtime = createRuntime({ withSprites: true });
+  const t = runtime.window.MathTower._test;
+  t.startGame();
+  runtime.advanceFrames(3);
+  assert.ok(runtime.drawCalls.some((c) => c.name === 'assets/sprites/castle.png'), 'castle sprite drawn');
+  t.selectBuild('arrow');
+  t.tapTile(1, 2);
+  assert.equal(t.payBuild(), true);
+  runtime.advanceFrames(3);
+  assert.ok(runtime.drawCalls.some((c) => c.name === 'assets/sprites/tower_arrow_1.png'),
+            'arrow tower level-1 sprite drawn');
+  t.upgradePaid(1, 2);
+  runtime.advanceFrames(3);
+  assert.ok(runtime.drawCalls.some((c) => c.name === 'assets/sprites/tower_arrow_2.png'),
+            'arrow tower level-2 sprite drawn after upgrade');
 });
