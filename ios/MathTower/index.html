@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Mathe-Burg</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #78c8ff;
+    font-family: -apple-system, "SF Pro Rounded", "Helvetica Neue", sans-serif;
+    touch-action: none; overscroll-behavior: none;
+    -webkit-user-select: none; user-select: none;
+  }
+  #board { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+  /* ---------- HUD (top-left) ---------- */
+  #hud {
+    position: fixed; z-index: 8; pointer-events: none;
+    left: calc(12px + env(safe-area-inset-left));
+    top: calc(10px + env(safe-area-inset-top));
+    max-width: 62%;
+  }
+  .hudCard {
+    background: rgba(10, 16, 50, 0.82); border: 2px solid rgba(255,255,255,0.35);
+    border-radius: 14px; padding: 8px 12px; color: #fff;
+    display: inline-block;
+  }
+  #mapLine { font-size: 14px; font-weight: 800; letter-spacing: 0.3px; }
+  #statLine { font-size: 15px; font-weight: 700; margin-top: 3px; }
+  #heartsLine { font-size: 16px; margin-top: 2px; letter-spacing: 1px; }
+  #feuerPill { font-size: 14px; font-weight: 800; margin-top: 3px; color: #ffd23a; }
+  #feuerPill.hidden { display: none; }
+
+  /* ---------- Controls (top-right) ---------- */
+  #controls {
+    position: fixed; z-index: 9;
+    right: calc(12px + env(safe-area-inset-right));
+    top: calc(10px + env(safe-area-inset-top));
+    display: flex; gap: 8px;
+  }
+  .ctlBtn {
+    min-width: 52px; padding: 10px 12px; border-radius: 14px;
+    background: rgba(10, 16, 50, 0.55); border: 2px solid rgba(255,255,255,0.55);
+    color: #fff; font-size: 16px; font-weight: 800;
+  }
+  .ctlBtn:active { background: rgba(43, 111, 212, 0.75); }
+
+  /* ---------- Wave button (bottom center) ---------- */
+  #waveBtn {
+    position: fixed; z-index: 9;
+    left: 50%; transform: translateX(-50%);
+    bottom: calc(118px + env(safe-area-inset-bottom));
+    padding: 12px 26px; border-radius: 18px;
+    background: #3d9432; border: 3px solid #b8f0a8;
+    color: #fff; font-size: 18px; font-weight: 800;
+  }
+  #waveBtn:active { filter: brightness(1.25); }
+  #waveBtn.hidden { display: none; }
+
+  /* ---------- Build bar (bottom) ---------- */
+  #buildBar {
+    position: fixed; z-index: 9;
+    left: 50%; transform: translateX(-50%);
+    bottom: calc(8px + env(safe-area-inset-bottom));
+    display: flex; gap: 6px;
+  }
+  .towerBtn {
+    width: 76px; padding: 8px 4px; border-radius: 12px; text-align: center;
+    background: rgba(10, 16, 50, 0.72); border: 2px solid rgba(255,255,255,0.4);
+    color: #fff; font-weight: 800;
+  }
+  .towerBtn .em { font-size: 22px; display: block; }
+  .towerBtn .cost { font-size: 12px; display: block; margin-top: 2px; color: #ffd23a; }
+  .towerBtn.sel { border-color: #ffea00; box-shadow: 0 0 10px rgba(255,234,0,0.7); }
+  .towerBtn:active { filter: brightness(1.3); }
+
+  /* ---------- Action buttons (bottom-right) ---------- */
+  #actionBtns {
+    position: fixed; z-index: 9;
+    right: calc(12px + env(safe-area-inset-right));
+    bottom: calc(118px + env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; gap: 8px; align-items: flex-end;
+  }
+  .actBtn {
+    min-width: 118px; padding: 10px 14px; border-radius: 16px;
+    background: rgba(10, 16, 50, 0.55); border: 2px solid rgba(255,255,255,0.55);
+    color: #fff; font-size: 15px; font-weight: 800; text-align: center;
+  }
+  .actBtn:active { background: rgba(43, 111, 212, 0.75); }
+  .actBtn.cooling { opacity: 0.55; }
+
+  /* ---------- Tower inspector ---------- */
+  #inspector {
+    position: fixed; z-index: 10; left: 50%; transform: translateX(-50%);
+    bottom: calc(196px + env(safe-area-inset-bottom));
+    background: rgba(10, 16, 50, 0.92); border: 2px solid var(--tower-accent, #ffea00);
+    border-radius: 16px; padding: 10px 12px; color: #fff;
+    width: min(94%, 620px); pointer-events: auto;
+  }
+  #inspector.hidden { display: none; }
+  #insTitle { font-size: 14px; font-weight: 800; color: #9fe8ff; text-align: center; }
+  #insStats { font-size: 13px; font-weight: 700; text-align: center; margin-top: 3px; }
+  #insBtns { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; justify-content: center; }
+  .insBtn {
+    border-radius: 12px; padding: 9px 12px; font-size: 14px; font-weight: 800;
+    background: #2b6fd4; border: 2px solid #9fe8ff; color: #fff;
+  }
+  .insBtn:active { filter: brightness(1.35); }
+  .insBtn.warn { background: #b0653a; border-color: #ffd9b8; }
+  .insBtn.plain { background: rgba(255,255,255,0.16); border-color: rgba(255,255,255,0.6); }
+  .insBtn[disabled] { opacity: 0.5; }
+
+  /* ---------- Build confirm panel ---------- */
+  #buildConfirm {
+    position: fixed; z-index: 10; left: 50%; transform: translateX(-50%);
+    bottom: calc(196px + env(safe-area-inset-bottom));
+    background: rgba(10, 16, 50, 0.92); border: 2px solid #ffea00;
+    border-radius: 16px; padding: 10px 12px; color: #fff;
+    width: min(94%, 620px); pointer-events: auto; text-align: center;
+  }
+  #buildConfirm.hidden { display: none; }
+  #bcTitle { font-size: 14px; font-weight: 800; color: #9fe8ff; }
+  #bcCost { font-size: 13px; font-weight: 700; margin-top: 3px; }
+  #bcBtns { display: flex; gap: 8px; margin-top: 8px; justify-content: center; flex-wrap: wrap; }
+
+  /* ---------- Question overlay ---------- */
+  #questionOverlay {
+    position: fixed; z-index: 12; pointer-events: none;
+    left: 50%; transform: translateX(-50%);
+    top: calc(64px + env(safe-area-inset-top));
+    width: min(92%, 640px);
+  }
+  #questionOverlay.hidden { display: none; }
+  #qCard {
+    background: rgba(10, 16, 50, 0.92); border: 3px solid #ffea00;
+    border-radius: 18px; padding: 12px 16px; color: #fff; pointer-events: auto;
+  }
+  #qTopic { font-size: 14px; font-weight: 800; color: #9fe8ff; }
+  #qPrompt { font-size: 22px; font-weight: 800; margin-top: 4px; line-height: 1.3; }
+  #qCards { display: flex; gap: 10px; margin-top: 10px; }
+  .ansCard {
+    flex: 1; border-radius: 14px; padding: 12px 6px; text-align: center;
+    color: #fff; font-weight: 800; border: 3px solid rgba(255,255,255,0.7);
+  }
+  .ansCard .num { font-size: 13px; opacity: 0.9; }
+  .ansCard .val { font-size: 19px; margin-top: 2px; line-height: 1.2; }
+  #ans0 { background: #d4453a; }
+  #ans1 { background: #2b6fd4; }
+  #ans2 { background: #3d9432; }
+  .ansCard:active { filter: brightness(1.3); }
+  #cancelBtn {
+    margin-top: 10px; width: 100%; padding: 10px;
+    background: rgba(255, 255, 255, 0.16); border: 2px solid rgba(255,255,255,0.6);
+    border-radius: 12px; color: #fff; font-size: 16px; font-weight: 800;
+  }
+  #cancelBtn:active { filter: brightness(1.3); }
+  #cancelBtn.hidden { display: none; }
+
+  /* ---------- Feedback card ---------- */
+  #feedbackCard {
+    position: fixed; z-index: 13; left: 50%; top: 42%;
+    transform: translate(-50%, -50%);
+    width: min(88%, 560px);
+    background: rgba(10, 16, 50, 0.95); border: 3px solid #ffea00;
+    border-radius: 18px; padding: 16px; color: #fff; text-align: center;
+    pointer-events: none;
+  }
+  #feedbackCard.hidden { display: none; }
+  #fbTitle { font-size: 20px; font-weight: 800; }
+  #fbAnswer { font-size: 24px; font-weight: 800; margin-top: 6px; color: #9fe8ff; }
+  #fbHint { font-size: 15px; margin-top: 6px; opacity: 0.9; }
+
+  /* ---------- Overlays ---------- */
+  .overlay {
+    position: fixed; inset: 0; z-index: 20;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(4, 8, 24, 0.62);
+  }
+  .overlay.hidden { display: none; }
+  .panel {
+    background: rgba(16, 24, 64, 0.96); border: 3px solid rgba(255,255,255,0.5);
+    border-radius: 22px; padding: 22px 26px; color: #fff; text-align: center;
+    width: min(92%, 620px);
+  }
+  .panel h1 { font-size: 26px; }
+  .panel .subtitle { font-size: 15px; margin-top: 6px; opacity: 0.9; }
+  #savedLine { font-size: 14px; font-weight: 800; color: #ffd23a; margin-top: 8px; }
+  #savedLine.hidden { display: none; }
+  .mapRow { display: flex; gap: 10px; margin-top: 16px; }
+  .mapBtn {
+    flex: 1; border-radius: 14px; padding: 12px 8px; font-size: 14px; font-weight: 800;
+    background: rgba(255,255,255,0.12); border: 3px solid rgba(255,255,255,0.4); color: #fff;
+  }
+  .mapBtn.sel { border-color: var(--tower-accent, #ffea00); background: rgba(255, 234, 0, 0.18); }
+  .mapBtn .em { font-size: 26px; display: block; margin-bottom: 4px; }
+  .bigBtn {
+    margin-top: 18px; padding: 14px 34px; border-radius: 18px;
+    background: #3d9432; border: 3px solid #b8f0a8; color: #fff;
+    font-size: 20px; font-weight: 800;
+  }
+  .bigBtn:active { filter: brightness(1.25); }
+  #victoryStats, #overStats { font-size: 16px; margin-top: 10px; line-height: 1.5; }
+  .endRow { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; justify-content: center; }
+  .endBtn {
+    border-radius: 14px; padding: 12px 14px; font-size: 15px; font-weight: 800;
+    background: rgba(255,255,255,0.12); border: 3px solid rgba(255,255,255,0.4); color: #fff;
+  }
+  .endBtn:active { filter: brightness(1.3); }
+
+  .statRow { display: flex; justify-content: space-between; gap: 18px; }
+
+  /* ---------- High contrast ---------- */
+  body.hc .hudCard, body.hc #qCard, body.hc .panel, body.hc #feedbackCard {
+    background: #000; border-color: #ffea00;
+  }
+  body.hc .towerBtn { background: #000; border-color: #ffea00; }
+  body.hc .ctlBtn, body.hc .actBtn { background: #000; border-color: #ffea00; }
+  body.hc #waveBtn { background: #005a00; border-color: #ffea00; }
+  body.hc #ans0 { background: #b00000; }
+  body.hc #ans1 { background: #0043d4; }
+  body.hc #ans2 { background: #007200; }
+  body.hc #feuerPill { color: #ffea00; }
+  body.hc #cancelBtn { background: #000; border-color: #ffea00; }
+  body.hc #inspector, body.hc #buildConfirm { background: #000; border-color: #ffea00; }
+  body.hc .insBtn { background: #0043d4; border-color: #ffea00; }
+  body.hc .insBtn.warn { background: #803a00; }
+  body.hc .insBtn.plain { background: #000; }
+  body.hc .endBtn { background: #000; border-color: #ffea00; }
+  body.hc .mapBtn { background: #000; border-color: #ffea00; }
+</style>
+</head>
+<body>
+  <canvas id="board"></canvas>
+
+  <div id="hud">
+    <div class="hudCard">
+      <div id="mapLine">🏰 Mathe-Burg</div>
+      <div id="statLine">⭐ 0 · 💰 0</div>
+      <div id="heartsLine">❤️ 15</div>
+      <div id="feuerPill" class="hidden">🔥 FEUER-MODUS: 25s</div>
+    </div>
+  </div>
+
+  <div id="controls">
+    <button class="ctlBtn" id="speedBtn">1×</button>
+    <button class="ctlBtn" id="pauseBtn">⏸</button>
+  </div>
+
+  <button id="waveBtn" class="hidden">▶ Welle 1 starten</button>
+
+  <div id="buildBar">
+    <button class="towerBtn" id="bt_arrow"><span class="em">🏹</span>Pfeil<span class="cost">50💰</span></button>
+    <button class="towerBtn" id="bt_ice"><span class="em">❄️</span>Eis<span class="cost">70💰</span></button>
+    <button class="towerBtn" id="bt_cannon"><span class="em">💥</span>Kanone<span class="cost">90💰</span></button>
+    <button class="towerBtn" id="bt_bolt"><span class="em">⚡</span>Blitz<span class="cost">120💰</span></button>
+  </div>
+
+  <div id="actionBtns">
+    <button class="actBtn" id="goldBtn">💰 Gold-Aufgabe</button>
+    <button class="actBtn" id="spellIceBtn">❄️ Eis-Welle</button>
+    <button class="actBtn" id="spellBlitzBtn">⚡ Blitz-Schlag</button>
+  </div>
+
+  <div id="inspector" class="hidden">
+    <div id="insTitle">🏹 Pfeil-Turm · Stufe 1</div>
+    <div id="insStats">Reichweite 2.6 · Schaden 12</div>
+    <div id="insBtns">
+      <button class="insBtn" id="upgradeBtn">⬆ Upgrade 60💰</button>
+      <button class="insBtn" id="matheUpBtn">⚡ Mathe-Upgrade</button>
+      <button class="insBtn warn" id="sellBtn">💸 Verkauf +35</button>
+      <button class="insBtn plain" id="closeInspBtn">✖</button>
+    </div>
+  </div>
+
+  <div id="buildConfirm" class="hidden">
+    <div id="bcTitle">🏹 Pfeil-Turm bauen</div>
+    <div id="bcCost">50💰 oder 1 Mathe-Aufgabe für 25💰</div>
+    <div id="bcBtns">
+      <button class="insBtn" id="payBtn">🧱 Bauen — 50💰</button>
+      <button class="insBtn" id="bcMathBtn">🧠 Direkt-Bau — 25💰</button>
+      <button class="insBtn plain" id="bcCancelBtn">❌ Abbrechen</button>
+    </div>
+  </div>
+
+  <div id="questionOverlay" class="hidden">
+    <div id="qCard">
+      <div id="qTopic">🧮 Mathe</div>
+      <div id="qPrompt">?</div>
+      <div id="qCards">
+        <button class="ansCard" id="ans0"><div class="num">1</div><div class="val">?</div></button>
+        <button class="ansCard" id="ans1"><div class="num">2</div><div class="val">?</div></button>
+        <button class="ansCard" id="ans2"><div class="num">3</div><div class="val">?</div></button>
+      </div>
+      <button id="cancelBtn" class="hidden">❌ Abbrechen</button>
+    </div>
+  </div>
+
+  <div id="feedbackCard" class="hidden">
+    <div id="fbTitle">❌ Fast!</div>
+    <div id="fbAnswer">Richtig wäre: ?</div>
+    <div id="fbHint"></div>
+  </div>
+
+  <div class="overlay" id="startOverlay">
+    <div class="panel">
+      <h1>🏰 Mathe-Burg</h1>
+      <div class="subtitle" id="startName">Baue Türme, stoppe Wellen und löse Mathe-Aufgaben!</div>
+      <div id="savedLine" class="hidden">Gespeicherter Stand geladen!</div>
+      <div class="mapRow">
+        <button class="mapBtn sel" id="map_wiese"><span class="em">🌿</span>Wiese<br>Leicht</button>
+        <button class="mapBtn" id="map_wueste"><span class="em">🏜️</span>Wüste<br>Mittel</button>
+        <button class="mapBtn" id="map_burggraben"><span class="em">🏰</span>Burggraben<br>Schwer</button>
+      </div>
+      <button class="bigBtn" id="startBtn">▶ Start</button>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="pauseOverlay">
+    <div class="panel">
+      <h1>⏸ Pause</h1>
+      <div class="subtitle">Deine Burg bleibt gespeichert.</div>
+      <button class="bigBtn" id="resumeBtn">▶ Weiter</button>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="victoryOverlay">
+    <div class="panel">
+      <h1>🎉 Burg verteidigt!</h1>
+      <div class="subtitle">Alle 10 Wellen gestoppt — stark!</div>
+      <div id="victoryStats"></div>
+      <div class="endRow">
+        <button class="endBtn" id="endlessBtn">♾️ Endlos-Modus</button>
+        <button class="endBtn" id="replayBtn">↻ Nochmal</button>
+        <button class="endBtn" id="mapsBtn">🗺️ Andere Karte</button>
+        <button class="endBtn" id="doneBtn">🏁 Fertig</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="overOverlay">
+    <div class="panel">
+      <h1 id="overTitle">💔 Die Burg ist gefallen!</h1>
+      <div id="overStats"></div>
+      <button class="bigBtn" id="againBtn">↻ Nochmal</button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

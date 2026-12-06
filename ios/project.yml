@@ -19,6 +19,8 @@ targets:
         type: folder
       - path: MathCraft
         type: folder
+      - path: MathTower
+        type: folder
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.chanuk.mathe.ios
