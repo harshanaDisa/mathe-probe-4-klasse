@@ -30,6 +30,7 @@ struct MyProgressView: View {
                     badgesShelf
                     spielStatsCard
                     craftStatsCard
+                    towerStatsCard
                     exportSection
                     resetSection
                 }
@@ -100,6 +101,10 @@ struct MyProgressView: View {
                 model.profileStore.craftHighScore(for: id)
             } craftStatsFor: { id in
                 model.profileStore.craftStats(for: id)
+            } towerHighScoreFor: { id in
+                model.profileStore.towerHighScore(for: id)
+            } towerStatsFor: { id in
+                model.profileStore.towerStats(for: id)
             }
             exportFile = ExportFile(url: try ProgressExporter.writeJSON(doc))
             exportError = nil
@@ -192,6 +197,50 @@ struct MyProgressView: View {
             Text(value)
                 .font(.subheadline.weight(.bold))
                 .foregroundStyle(KidPalette.mint)
+        }
+    }
+
+    /// Cumulative Mathe-Burg (tower defense) statistics of the child.
+    private var towerStatsCard: some View {
+        let ts = model.towerStats
+        let high = model.towerHighScore
+        return VStack(alignment: .leading, spacing: 10) {
+            Label("Meine Burg", systemImage: "castle.fill")
+                .font(.headline)
+                .foregroundStyle(KidPalette.gold)
+            if ts.totalGames == 0 {
+                Text("Noch keine Mathe-Burg-Runde gespielt. Im Spiel-Tab verteidigst du deine Burg mit Türmen und Mathe!")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } else {
+                VStack(spacing: 7) {
+                    towerStatRow("🏆", "Rekord", "\(high)")
+                    towerStatRow("🎮", "Runden gespielt", "\(ts.totalGames)")
+                    towerStatRow("🌊", "Beste Welle", "\(ts.bestWave)")
+                    towerStatRow("✅", "Aufgaben gelöst", "\(ts.totalMathSolved)")
+                    towerStatRow("🏰", "Türme gebaut", "\(ts.totalTowersBuilt)")
+                    towerStatRow("🔥", "Beste Serie", "\(ts.bestStreak)")
+                }
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(KidPalette.card)
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .strokeBorder(KidPalette.gold.opacity(0.5), lineWidth: KidThemeConfig.outlineWidth)
+        )
+    }
+
+    private func towerStatRow(_ emoji: String, _ label: String, _ value: String) -> some View {
+        HStack {
+            Text("\(emoji) \(label)")
+                .font(.subheadline)
+            Spacer()
+            Text(value)
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(KidPalette.gold)
         }
     }
 

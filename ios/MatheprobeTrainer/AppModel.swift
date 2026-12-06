@@ -64,7 +64,7 @@ struct Feedback {
 final class AppModel: ObservableObject {
 
     private let generator = TaskGenerator()
-    let profileStore = ProfileStore.shared
+    let profileStore: ProfileStore
     private var store: ProgressStore
 
     @Published var screen: Screen = .home
@@ -76,12 +76,16 @@ final class AppModel: ObservableObject {
     @Published var profiles: [UserProfile] = []
     @Published var activeProfile: UserProfile
 
-    init() {
+    /// Designated initializer. `profileStore` defaults to the shared
+    /// instance; tests inject an isolated store backed by a private
+    /// UserDefaults suite.
+    init(profileStore: ProfileStore = .shared) {
+        self.profileStore = profileStore
         profileStore.migrateIfNeeded()
         profiles = profileStore.profiles
         let initial = profileStore.activeProfile ?? UserProfile(name: "Chanuk")
         activeProfile = initial
-        store = ProgressStore(profileId: initial.id)
+        store = ProgressStore(profileId: initial.id, store: profileStore)
         KidThemeConfig.highContrast = activeProfile.highContrast
         if profiles.count >= 2 && profileStore.showLaunchPicker {
             screen = .profilePicker
@@ -425,6 +429,81 @@ final class AppModel: ObservableObject {
         let world = CraftWorldSave(seed: seed, edits: edits,
                                    inventory: inventory, playerPos: playerPos)
         CraftWorldStore.save(world, profileId: profileId ?? activeProfile.id)
+    }
+
+    // MARK: Mathe-Burg (grid tower defense)
+
+    /// Weak handle on the tower coordinator so the game picker can flush
+    /// the run save before the WebView is torn down.
+    weak var towerCoordinator: MathTowerCoordinator?
+
+    /// Personal best score of the active child in Mathe-Burg.
+    var towerHighScore: Int {
+        profileStore.towerHighScore(for: activeProfile.id)
+    }
+
+    /// Cumulative Mathe-Burg statistics of the active child.
+    var towerStats: TowerStats {
+        profileStore.towerStats(for: activeProfile.id)
+    }
+
+    /// Records one answered tower-defense question (gold quest, upgrade,
+    /// discount build, boss duel or spell): stats, per-task time, stars,
+    /// daily goal, streak and sound — exactly like the craft flow.
+    func recordTowerAnswer(topicId: String, correct: Bool, seconds: Int,
+                           streak: Int, source: String) {
+        guard let topic = Topic(rawValue: topicId) else { return }
+        rollDayIfNeeded()
+        let clamped = min(3600, max(0, seconds))
+        store.record(topic: topic, correct: correct, streak: streak)
+        store.recordTaskTime(topic: topic, seconds: clamped)
+        if correct { addStar(1) }
+        bumpTasksToday()
+        let profile = activeProfile
+        if correct {
+            SoundEffects.shared.correct(soundEnabled: profile.soundEnabled,
+                                        hapticsEnabled: profile.hapticsEnabled)
+        } else {
+            SoundEffects.shared.incorrect(soundEnabled: profile.soundEnabled,
+                                          hapticsEnabled: profile.hapticsEnabled)
+        }
+    }
+
+    /// End of a Mathe-Burg run: high score, cumulative stats, bonus stars
+    /// for ≥3 solved questions, badges and dashboard refresh.
+    func recordTowerSession(score: Int, bestWave: Int, wavesCleared: Int,
+                            towersBuilt: Int, mathSolved: Int, totalPrompts: Int,
+                            bestStreak: Int) {
+        if score > towerHighScore {
+            profileStore.saveTowerHighScore(score, for: activeProfile.id)
+        }
+        var ts = profileStore.towerStats(for: activeProfile.id)
+        ts.totalGames += 1
+        ts.bestWave = max(ts.bestWave, max(0, bestWave))
+        ts.totalWavesCleared += max(0, wavesCleared)
+        ts.totalMathSolved += max(0, mathSolved)
+        ts.totalTowersBuilt += max(0, towersBuilt)
+        ts.bestStreak = max(ts.bestStreak, max(0, bestStreak))
+        profileStore.saveTowerStats(ts, for: activeProfile.id)
+        if mathSolved >= 3 {
+            addStar(2)
+            SoundEffects.shared.celebration(soundEnabled: activeProfile.soundEnabled,
+                                            hapticsEnabled: activeProfile.hapticsEnabled)
+        }
+        evaluateBadges()
+        statsVersion += 1
+    }
+
+    /// Persist the compact run save (map, wave, hearts, gold, towers)
+    /// sent by game.js (`saveRun` message). `profileId` defaults to the
+    /// active child but can target the previous child during a switch.
+    func saveTowerRun(_ save: TowerRunSave, profileId: UUID? = nil) {
+        TowerSaveStore.save(save, profileId: profileId ?? activeProfile.id)
+    }
+
+    /// Remove the stored run (after a finished, restarted or summarized run).
+    func clearTowerRun(profileId: UUID? = nil) {
+        TowerSaveStore.delete(profileId: profileId ?? activeProfile.id)
     }
 
     // MARK: Profile management

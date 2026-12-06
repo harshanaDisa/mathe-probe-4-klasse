@@ -29,6 +29,12 @@ jobs:
       - name: Test Math Runner JavaScript
         run: node --test ios/MathRunnerTests/MathRunnerRuntimeTests.js
 
+      - name: Test MatheCraft JavaScript
+        run: node --test ios/MathCraftTests/MathCraftRuntimeTests.js
+
+      - name: Test Mathe-Burg JavaScript
+        run: node --test ios/MathTowerTests/MathTowerRuntimeTests.js
+
       - name: Check device configuration
         run: |
           if [[ -z "$IOS_DEVICE_UDID" ]]; then

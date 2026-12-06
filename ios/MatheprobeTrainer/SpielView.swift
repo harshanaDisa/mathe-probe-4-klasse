@@ -1,37 +1,56 @@
 import SwiftUI
 
-/// The two bundled Three.js games in the "Spiel" tab. Only the selected
+/// The three bundled games in the "Spiel" tab. Only the selected
 /// game's WKWebView is instantiated, so there is never more than one
 /// active WebGL context on the iPad.
 enum SpielGame: String, CaseIterable, Identifiable {
-    case runner, craft
+    case runner, craft, tower
     var id: String { rawValue }
 
     var title: String {
-        self == .runner ? "Math Runner" : "MatheCraft"
+        switch self {
+        case .runner: return "Math Runner"
+        case .craft: return "MatheCraft"
+        case .tower: return "Mathe-Burg"
+        }
     }
 
     var subtitle: String {
-        self == .runner ? "Lauf, weiche Zügen aus und sammle Sterne!"
-                       : "Baue, mine und löse Mathe-Aufgaben!"
+        switch self {
+        case .runner: return "Lauf, weiche Zügen aus und sammle Sterne!"
+        case .craft: return "Baue, mine und löse Mathe-Aufgaben!"
+        case .tower: return "Baue Türme, stoppe Wellen und löse Mathe!"
+        }
     }
 
     var emoji: String {
-        self == .runner ? "🏃" : "⛏️"
+        switch self {
+        case .runner: return "🏃"
+        case .craft: return "⛏️"
+        case .tower: return "🏰"
+        }
     }
 
     var accent: Color {
-        self == .runner ? KidPalette.sky : KidPalette.mint
+        switch self {
+        case .runner: return KidPalette.sky
+        case .craft: return KidPalette.mint
+        case .tower: return KidPalette.grape
+        }
     }
 
     var accentSoft: Color {
-        self == .runner ? KidPalette.skySoft : KidPalette.mintSoft
+        switch self {
+        case .runner: return KidPalette.skySoft
+        case .craft: return KidPalette.mintSoft
+        case .tower: return KidPalette.grapeSoft
+        }
     }
 }
 
-/// The "Spiel" tab: a kid-friendly picker between Math Runner and
-/// MatheCraft. Picking a game creates its WKWebView; going back to the
-/// picker tears it down (the world save is flushed first for MatheCraft).
+/// The "Spiel" tab: a kid-friendly picker between Math Runner,
+/// MatheCraft and Mathe-Burg. Picking a game creates its WKWebView;
+/// going back to the picker tears it down (saves are flushed first).
 struct SpielView: View {
     @EnvironmentObject var model: AppModel
     @Binding var tab: AppTab
@@ -54,14 +73,19 @@ struct SpielView: View {
             MathRunnerView(tab: $tab, onSwitchGame: { backToPicker() })
         case .craft:
             MathCraftView(tab: $tab, onSwitchGame: { backToPicker() })
+        case .tower:
+            MathTowerView(tab: $tab, onSwitchGame: { backToPicker() })
         }
     }
 
     private func backToPicker() {
-        // Flush the voxel world before the WebView is torn down so the
+        // Flush the world/run save before the WebView is torn down so the
         // last edits are never lost when switching games.
         if game == .craft {
             model.craftCoordinator?.flushSave()
+        }
+        if game == .tower {
+            model.towerCoordinator?.flushSave()
         }
         game = nil
     }

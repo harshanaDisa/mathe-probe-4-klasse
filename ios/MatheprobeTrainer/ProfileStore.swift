@@ -11,6 +11,8 @@ import Foundation
 ///   v2_runner_stats_<uuid>     → JSON RunnerStats (cumulative Spiel stats)
 ///   v2_craft_highscore_<uuid>  → Int (MatheCraft best score)
 ///   v2_craft_stats_<uuid>      → JSON CraftStats (cumulative mining stats)
+///   v2_tower_highscore_<uuid>  → Int (Mathe-Burg best score)
+///   v2_tower_stats_<uuid>      → JSON TowerStats (cumulative defense stats)
 /// Legacy "stats" key is preserved read-only after migration.
 
 /// Cumulative Math Runner (Spiel) statistics for one child.
@@ -34,6 +36,20 @@ struct CraftStats: Codable {
     var totalBlocksPlaced = 0
     var totalScore = 0
     /// Best answer streak achieved inside a single session.
+    var bestStreak = 0
+}
+
+/// Cumulative Mathe-Burg (tower defense) statistics for one child.
+/// The high score lives in its own key (`v2_tower_highscore_`);
+/// mid-run saves are stored per profile via `TowerSaveStore`.
+struct TowerStats: Codable {
+    var totalGames = 0
+    /// Highest wave ever reached across all runs.
+    var bestWave = 0
+    var totalWavesCleared = 0
+    var totalMathSolved = 0
+    var totalTowersBuilt = 0
+    /// Best answer streak achieved inside a single run.
     var bestStreak = 0
 }
 
@@ -109,7 +125,10 @@ final class ProfileStore {
         defaults.removeObject(forKey: runnerStatsKey(for: id))
         defaults.removeObject(forKey: "v2_craft_highscore_\(id.uuidString)")
         defaults.removeObject(forKey: craftStatsKey(for: id))
+        defaults.removeObject(forKey: "v2_tower_highscore_\(id.uuidString)")
+        defaults.removeObject(forKey: towerStatsKey(for: id))
         CraftWorldStore.delete(profileId: id)
+        TowerSaveStore.delete(profileId: id)
         if activeProfileId == id {
             defaults.removeObject(forKey: activeKey)
         }
@@ -138,6 +157,8 @@ final class ProfileStore {
         defaults.removeObject(forKey: runnerStatsKey(for: profileId))
         defaults.removeObject(forKey: craftHighScoreKey(for: profileId))
         defaults.removeObject(forKey: craftStatsKey(for: profileId))
+        defaults.removeObject(forKey: towerHighScoreKey(for: profileId))
+        defaults.removeObject(forKey: towerStatsKey(for: profileId))
     }
 
     // MARK: Math Runner high score scoped per profile
@@ -195,6 +216,35 @@ final class ProfileStore {
     func saveCraftStats(_ stats: CraftStats, for profileId: UUID) {
         if let data = try? JSONEncoder().encode(stats) {
             defaults.set(data, forKey: craftStatsKey(for: profileId))
+        }
+    }
+
+    // MARK: Mathe-Burg high score scoped per profile
+
+    func towerHighScoreKey(for profileId: UUID) -> String { "v2_tower_highscore_\(profileId.uuidString)" }
+
+    func towerHighScore(for profileId: UUID) -> Int {
+        defaults.integer(forKey: towerHighScoreKey(for: profileId))
+    }
+
+    func saveTowerHighScore(_ score: Int, for profileId: UUID) {
+        defaults.set(score, forKey: towerHighScoreKey(for: profileId))
+    }
+
+    // MARK: Cumulative Mathe-Burg stats scoped per profile
+
+    func towerStatsKey(for profileId: UUID) -> String { "v2_tower_stats_\(profileId.uuidString)" }
+
+    func towerStats(for profileId: UUID) -> TowerStats {
+        guard let data = defaults.data(forKey: towerStatsKey(for: profileId)),
+              let obj = try? JSONDecoder().decode(TowerStats.self, from: data)
+        else { return TowerStats() }
+        return obj
+    }
+
+    func saveTowerStats(_ stats: TowerStats, for profileId: UUID) {
+        if let data = try? JSONEncoder().encode(stats) {
+            defaults.set(data, forKey: towerStatsKey(for: profileId))
         }
     }
 
