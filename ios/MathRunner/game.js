@@ -729,7 +729,9 @@
     var correct = lane === q.correctLane;
     var seconds = Math.max(0, Math.round(nowSec() - gateShownAt));
     var streak = correct ? combo + 1 : 0;
-    send('gateResult', { topicId: q.topicId, correct: correct, seconds: seconds, streak: streak });
+    // Additive: questionId + chosen lane feed the Swift adaptive classifier.
+    send('gateResult', { topicId: q.topicId, correct: correct, seconds: seconds, streak: streak,
+                         questionId: q.id, chosen: q.options[lane] });
 
     if (correct) {
       combo++;

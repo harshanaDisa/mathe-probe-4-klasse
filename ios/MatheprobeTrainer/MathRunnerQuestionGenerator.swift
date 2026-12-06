@@ -12,6 +12,10 @@ struct RunnerQuestion: Codable {
     /// 0 = left panel, 1 = center panel, 2 = right panel.
     let correctLane: Int
     let hint: String
+    /// Adaptive-layer tag (nil for legacy questions); see `AdaptiveSubskill`.
+    var subskillId: String? = nil
+    /// Numeric context for the error classifier (e.g. neighbour base/column).
+    var meta: [String: String]? = nil
 }
 
 /// Generates questions for the 3D Math Runner game.
@@ -317,7 +321,7 @@ final class MathRunnerQuestionGenerator {
                     : "Auf der Tafel liegt \(Self.fmt(n)). Nimm \(k) \(choice.name)plättchen WEG. Welche Zahl liegt jetzt auf der Tafel?",
                 correct: correct,
                 wrongSeeds: [
-                    n + (add ? delta : -delta),                // opposite sign trap
+                    n + (add ? -delta : delta),                // opposite sign trap (bug fix 2026-12-06)
                     n + (add ? choice.place : -choice.place), // only one chip
                     correct + 1_000,
                     correct - 100

@@ -28,7 +28,7 @@ final class RunnerBridge: ObservableObject {
     func pause() { coordinator?.setPaused(true) }
     func resume() { coordinator?.setPaused(false) }
     func syncConfig() { coordinator?.pushConfig() }
-    func resetTopic(_ filter: Topic?) { coordinator?.applyTopicReset(filter: filter) }
+    func resetTopic(_ filter: Topic?, focus: Bool = false) { coordinator?.applyTopicReset(filter: filter, focus: focus) }
     func restart() { coordinator?.applyTopicReset(filter: coordinator?.topicFilter) }
 }
 
@@ -52,8 +52,26 @@ final class MathRunnerCoordinator: NSObject {
     weak var model: AppModel?
     weak var webView: WKWebView?
     var topicFilter: Topic? = nil
+    /// "🎯 Schulprobe-Fokus": adaptive mock-test mix (phase 1, 2026-12-06).
+    var adaptiveFocus: Bool = false
 
     private let generator = MathRunnerQuestionGenerator()
+    private let engine = AdaptiveQuestionEngine()
+    /// id → question, so `gateResult` can classify the chosen lane.
+    private var questionIndex: [Int: RunnerQuestion] = [:]
+
+    private func adaptiveStore() -> AdaptiveSkillStore? {
+        model.map { AdaptiveSkillStore(profileId: $0.activeProfile.id) }
+    }
+
+    private func adaptiveBatch(count: Int) -> [RunnerQuestion] {
+        let (stats, times) = model?.telemetry() ?? ([:], [])
+        let questions = engine.batch(topicFilter: topicFilter, adaptiveFocus: adaptiveFocus,
+                                     count: count, stats: stats, times: times,
+                                     adaptiveStore: adaptiveStore())
+        questionIndex = Dictionary(uniqueKeysWithValues: questions.map { ($0.id, $0) })
+        return questions
+    }
 
     init(model: AppModel) {
         self.model = model
@@ -80,6 +98,12 @@ final class MathRunnerCoordinator: NSObject {
             let streak = body["streak"] as? Int ?? 0
             model?.recordRunnerAnswer(topicId: topicId, correct: correct,
                                       seconds: seconds, streak: streak)
+            // Adaptive layer: classify the chosen lane (additive, after legacy).
+            if let qid = body["questionId"] as? Int, let q = questionIndex[qid],
+               let pid = model?.activeProfile.id {
+                AdaptiveAnswerLogger.record(profileId: pid, question: q,
+                                            chosen: body["chosen"] as? String, correct: correct)
+            }
 
         case "coinCollected":
             if let m = model {
@@ -130,18 +154,19 @@ final class MathRunnerCoordinator: NSObject {
     /// Feeds the next batch of questions (12) for the current topic filter.
     func pushQuestions() {
         guard model != nil else { return }
-        let questions = generator.batch(topicFilter: topicFilter, count: 12)
+        let questions = adaptiveBatch(count: 12)
         let json = encodeJSON(questions)
         eval("window.MathRunner && window.MathRunner.enqueueQuestions(\(json));")
     }
 
     /// Topic filter changed (or restart tapped): fresh queue + reset the run.
-    func applyTopicReset(filter: Topic?) {
+    func applyTopicReset(filter: Topic?, focus: Bool = false) {
         topicFilter = filter
+        adaptiveFocus = focus
         guard model != nil else { return }
-        let label = filter.map { "\($0.emoji) \($0.title)" } ?? "Alle Themen (Mix)"
+        let label = focus ? "🎯 Schulprobe-Fokus" : (filter.map { "\($0.emoji) \($0.title)" } ?? "Alle Themen (Mix)")
         let payload = TopicResetPayload(topicLabel: label,
-                                        questions: generator.batch(topicFilter: filter, count: 12))
+                                        questions: adaptiveBatch(count: 12))
         guard let data = try? JSONEncoder().encode(payload),
               let json = String(data: data, encoding: .utf8) else { return }
         eval("window.MathRunner && window.MathRunner.setTopicReset(\(json));")
@@ -216,6 +241,7 @@ struct MathRunnerView: View {
     var onSwitchGame: (() -> Void)? = nil
     @StateObject private var bridge = RunnerBridge()
     @State private var topicFilter: Topic? = nil
+    @State private var adaptiveFocus = false
 
     private var isActive: Bool { tab == .game }
 
@@ -229,7 +255,10 @@ struct MathRunnerView: View {
             bridge.syncConfig()
         }
         .onChange(of: topicFilter) { newFilter in
-            bridge.resetTopic(newFilter)
+            bridge.resetTopic(newFilter, focus: adaptiveFocus)
+        }
+        .onChange(of: adaptiveFocus) { on in
+            bridge.resetTopic(topicFilter, focus: on)
         }
         .onChange(of: scenePhase) { phase in
             if phase == .active {
@@ -259,12 +288,20 @@ struct MathRunnerView: View {
             Menu {
                 Button {
                     topicFilter = nil
+                    adaptiveFocus = false
                 } label: {
                     Label("Alle Themen (Mix)", systemImage: "square.grid.3x3")
+                }
+                Button {
+                    adaptiveFocus = true
+                    topicFilter = nil
+                } label: {
+                    Label("🎯 Schulprobe-Fokus", systemImage: adaptiveFocus ? "checkmark" : "circle")
                 }
                 ForEach(Topic.allCases) { topic in
                     Button {
                         topicFilter = topic
+                        adaptiveFocus = false
                     } label: {
                         Label("\(topic.emoji) \(topic.title)",
                               systemImage: topicFilter == topic ? "checkmark" : "circle")
@@ -304,6 +341,7 @@ struct MathRunnerView: View {
     }
 
     private var filterLabel: String {
-        topicFilter.map { "\($0.emoji) \($0.title)" } ?? "Mix"
+        if adaptiveFocus { return "🎯 Schulprobe-Fokus" }
+        return topicFilter.map { "\($0.emoji) \($0.title)" } ?? "Mix"
     }
 }

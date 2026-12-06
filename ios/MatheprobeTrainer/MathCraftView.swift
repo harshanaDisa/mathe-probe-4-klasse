@@ -23,7 +23,7 @@ final class CraftBridge: ObservableObject {
     func pause() { coordinator?.setPaused(true) }
     func resume() { coordinator?.setPaused(false) }
     func syncConfig() { coordinator?.pushConfig() }
-    func resetTopic(_ filter: Topic?) { coordinator?.applyTopicReset(filter: filter) }
+    func resetTopic(_ filter: Topic?, focus: Bool = false) { coordinator?.applyTopicReset(filter: filter, focus: focus) }
     func restart() { coordinator?.applyRestart() }
     func flushWorld() { coordinator?.flushSave() }
 }
@@ -46,8 +46,26 @@ final class MathCraftCoordinator: NSObject {
     weak var model: AppModel?
     weak var webView: WKWebView?
     var topicFilter: Topic? = nil
+    /// "🎯 Schulprobe-Fokus": adaptive mock-test mix (phase 1, 2026-12-06).
+    var adaptiveFocus: Bool = false
 
     private let generator = MathRunnerQuestionGenerator()
+    private let engine = AdaptiveQuestionEngine()
+    /// id → question, so `mathResult` can classify the chosen option.
+    private var questionIndex: [Int: RunnerQuestion] = [:]
+
+    private func adaptiveStore() -> AdaptiveSkillStore? {
+        model.map { AdaptiveSkillStore(profileId: $0.activeProfile.id) }
+    }
+
+    private func adaptiveBatch(count: Int) -> [RunnerQuestion] {
+        let (stats, times) = model?.telemetry() ?? ([:], [])
+        let questions = engine.batch(topicFilter: topicFilter, adaptiveFocus: adaptiveFocus,
+                                     count: count, stats: stats, times: times,
+                                     adaptiveStore: adaptiveStore())
+        questionIndex = Dictionary(uniqueKeysWithValues: questions.map { ($0.id, $0) })
+        return questions
+    }
 
     /// Profile whose world is currently loaded in the WebView.
     private var worldProfileId: UUID? = nil
@@ -84,6 +102,12 @@ final class MathCraftCoordinator: NSObject {
             let oreTier = number(body, "oreTier")
             model?.recordCraftAnswer(topicId: topicId, correct: correct,
                                      seconds: seconds, streak: streak, oreTier: oreTier)
+            // Adaptive layer: classify the chosen option (additive, after legacy).
+            if let qid = body["questionId"] as? Int, let q = questionIndex[qid],
+               let pid = model?.activeProfile.id {
+                AdaptiveAnswerLogger.record(profileId: pid, question: q,
+                                            chosen: body["chosen"] as? String, correct: correct)
+            }
 
         case "blockEvent":
             // Gentle feedback tap for mining/placing blocks.
@@ -172,16 +196,17 @@ final class MathCraftCoordinator: NSObject {
     /// Feeds the next batch of questions (12) for the current topic filter.
     func pushQuestions() {
         guard model != nil else { return }
-        let questions = generator.batch(topicFilter: topicFilter, count: 12)
+        let questions = adaptiveBatch(count: 12)
         let json = encodeJSON(questions)
         eval("window.MathCraft && window.MathCraft.enqueueQuestions(\(json));")
     }
 
     /// Topic filter changed: refill the question queue (world stays as is).
-    func applyTopicReset(filter: Topic?) {
+    func applyTopicReset(filter: Topic?, focus: Bool = false) {
         topicFilter = filter
+        adaptiveFocus = focus
         guard model != nil else { return }
-        let questions = generator.batch(topicFilter: filter, count: 12)
+        let questions = adaptiveBatch(count: 12)
         let json = encodeJSON(questions)
         eval("window.MathCraft && window.MathCraft.setTopicReset(\(json));")
     }
@@ -274,6 +299,7 @@ struct MathCraftView: View {
     var onSwitchGame: (() -> Void)? = nil
     @StateObject private var bridge = CraftBridge()
     @State private var topicFilter: Topic? = nil
+    @State private var adaptiveFocus = false
 
     private var isActive: Bool { tab == .game }
 
@@ -287,7 +313,10 @@ struct MathCraftView: View {
             bridge.syncConfig()
         }
         .onChange(of: topicFilter) { newFilter in
-            bridge.resetTopic(newFilter)
+            bridge.resetTopic(newFilter, focus: adaptiveFocus)
+        }
+        .onChange(of: adaptiveFocus) { on in
+            bridge.resetTopic(topicFilter, focus: on)
         }
         .onChange(of: scenePhase) { phase in
             if phase == .active {
@@ -320,12 +349,20 @@ struct MathCraftView: View {
             Menu {
                 Button {
                     topicFilter = nil
+                    adaptiveFocus = false
                 } label: {
                     Label("Alle Themen (Mix)", systemImage: "square.grid.3x3")
+                }
+                Button {
+                    adaptiveFocus = true
+                    topicFilter = nil
+                } label: {
+                    Label("🎯 Schulprobe-Fokus", systemImage: adaptiveFocus ? "checkmark" : "circle")
                 }
                 ForEach(Topic.allCases) { topic in
                     Button {
                         topicFilter = topic
+                        adaptiveFocus = false
                     } label: {
                         Label("\(topic.emoji) \(topic.title)",
                               systemImage: topicFilter == topic ? "checkmark" : "circle")
@@ -365,6 +402,7 @@ struct MathCraftView: View {
     }
 
     private var filterLabel: String {
-        topicFilter.map { "\($0.emoji) \($0.title)" } ?? "Mix"
+        if adaptiveFocus { return "🎯 Schulprobe-Fokus" }
+        return topicFilter.map { "\($0.emoji) \($0.title)" } ?? "Mix"
     }
 }

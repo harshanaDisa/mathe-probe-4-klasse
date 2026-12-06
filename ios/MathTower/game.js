@@ -721,7 +721,10 @@
       correct: correct,
       seconds: Math.round(seconds * 10) / 10,
       streak: correct ? streakCount + 1 : 0,
-      source: ctx.kind // gold | upgrade | build | boss | spell
+      source: ctx.kind, // gold | upgrade | build | boss | spell
+      // Additive: lets the Swift adaptive layer classify the chosen option.
+      questionId: q.id,
+      chosen: q.options[index]
     });
 
     if (correct) {

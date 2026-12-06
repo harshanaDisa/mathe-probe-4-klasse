@@ -81,6 +81,13 @@ struct TrainingView: View {
             // Task prompt card
             promptCard(task, theme)
 
+            // Phase 2 repair widget #3: tap-to-count Plättchen board, shown
+            // on Plättchen tasks and while ERR_PV_COUNT_OFF_BY_ONE is unresolved.
+            if task.topic == .plaettchen || pvCountTagActive {
+                PlaettchenCountBoard(theme: theme, seed: model.taskIndex)
+                    .id("\(task.topic.rawValue)-\(model.taskIndex)")
+            }
+
             // Answer display: big tappable boxes
             AnswerBoxes(
                 task: task,
@@ -238,6 +245,12 @@ struct TrainingView: View {
             }
         }
         .frame(maxWidth: .infinity)
+    }
+
+    /// True while the adaptive layer still counts ERR_PV_COUNT_OFF_BY_ONE misses.
+    private var pvCountTagActive: Bool {
+        let state = AdaptiveSkillStore(profileId: model.activeProfile.id).state()
+        return (state.subskills[.plaettchenStellentafel]?.errorTagCounts[.pvCountOffByOne] ?? 0) > 0
     }
 
     private func advanceToNextEmptySlot(_ task: Task) {

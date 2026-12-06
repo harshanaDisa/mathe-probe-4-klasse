@@ -67,6 +67,11 @@ final class AppModel: ObservableObject {
     let profileStore: ProfileStore
     private var store: ProgressStore
 
+    /// Telemetry snapshot for the adaptive layer (per-topic stats + task times).
+    func telemetry() -> ([String: TopicStats], [TaskTimeRecord]) {
+        (store.allStats(), store.taskTimes())
+    }
+
     @Published var screen: Screen = .home
     /// Newest badge unlocked in the current session — shown as a toast.
     @Published var latestBadge: KidBadge? = nil

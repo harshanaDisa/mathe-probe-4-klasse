@@ -11,23 +11,30 @@
 		024B6A3DA72BD4209B0AAD23 /* MathRunner in Resources */ = {isa = PBXBuildFile; fileRef = B77654CFD5D56620945EF12C /* MathRunner */; };
 		0B883697B909946274397F44 /* AnswerChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = F603DCAAD201AE7CD4C95766 /* AnswerChecker.swift */; };
 		0B9ACBAD90ACE6CC0EB31A71 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D5994F9C76D9BCBC64AC762 /* Theme.swift */; };
+		0C6E387194CC5BEA0A35ADA5 /* AdaptiveTopicSelectorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00929DE6488FFDBB3DC60497 /* AdaptiveTopicSelectorTests.swift */; };
 		0CE5632008F5FDDD5308D768 /* TaskGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC55C7274C9E3844E2546AC7 /* TaskGenerator.swift */; };
 		0FC48BC630A7089AC78C70FC /* CraftWorldStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDF0E96DC77F7743EA8E6632 /* CraftWorldStore.swift */; };
 		119FA60ED6F7ABA00C321EB8 /* MathCraft in Resources */ = {isa = PBXBuildFile; fileRef = D22B1CF59E1F3BC74ECC3199 /* MathCraft */; };
 		1E5C1B0056BFF53B10B8BCB4 /* rechenstrich.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = F21BC2CBC15309C50B350C2C /* rechenstrich.mp4 */; };
 		1FA7D084B267231C9FA86CAF /* ProfilePickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19D93B56621B0E1CFE24412F /* ProfilePickerView.swift */; };
 		2793381A26C21E94FA886E6F /* RootTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B35FE9C1FFF6F4D16432610 /* RootTabView.swift */; };
+		27CDA960905F112DF5A045DA /* AdaptiveTopicSelector.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9EEAC0C65F5134B99820479 /* AdaptiveTopicSelector.swift */; };
 		3A642224F553252E773AAFBD /* FeedbackCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADF1E1C14A0768F364841A22 /* FeedbackCapture.swift */; };
 		40FED0483B9129B834A34ABE /* ProfileEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A08AFF24D0F3F6DEF2F6C78 /* ProfileEditorView.swift */; };
+		42A63AE04D3AEC9C73DF982D /* AdaptiveQuestionEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 867B23DC400E2CA934ECECCD /* AdaptiveQuestionEngineTests.swift */; };
 		4456CBB1799C1D1FA425BE07 /* MathTowerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8C2F5F69C4C194FCF12DF89 /* MathTowerTests.swift */; };
 		5658C07F8A6AF570DD4EC0C6 /* RechenstrichTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DC2F37905446F3DA5115BA6 /* RechenstrichTests.swift */; };
+		5DC1CF06FF23F64D243AE871 /* ErrorTagClassifierTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A303E1C17E5E007A5864285 /* ErrorTagClassifierTests.swift */; };
+		684BE4845268BDE691A6FDA1 /* AdaptiveSkillStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0301F8C4351195E6D4EC65AF /* AdaptiveSkillStore.swift */; };
 		6AEF330F668C008FA68CBD76 /* ProgressDashboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2814637317A84F2BA05963F /* ProgressDashboard.swift */; };
 		7463C5CB91997F2A1D454532 /* TrainingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96CD969264C160AD7670A4E6 /* TrainingView.swift */; };
 		752F110CCD4EEA8C99E9387C /* FeedbackSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22681FA9E00E4F08E0AF3C13 /* FeedbackSheet.swift */; };
 		75A3A05B1FA803DA67D9ED18 /* FeedbackReporterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A7083245DCD409D5004526C /* FeedbackReporterTests.swift */; };
 		773B02D392CEA9B12C40D4EE /* ProfileStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7A61605F87495BC94323199 /* ProfileStore.swift */; };
+		77E062A6FAD5B55B25BA2562 /* PlaettchenCountBoardTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BAFB1CCBE4C7B4DE93F2AEE /* PlaettchenCountBoardTests.swift */; };
 		780B896786425FC06B14C7BA /* zahlendiktat.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 658AD86DA12FAD7E41BCD1DA /* zahlendiktat.mp4 */; };
 		7C50B068153EF51234825C5C /* MathRunnerQuestionGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33BC001A3F7F02B683894AF8 /* MathRunnerQuestionGenerator.swift */; };
+		802BE0BA059A9B7D2FE3E12B /* PlaettchenCountBoard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EB3C67D1BB4BD2329DADE83 /* PlaettchenCountBoard.swift */; };
 		8381DD3A9CEE787ACA870703 /* GitHubFeedbackReporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61815A0B0D7CF951DB6D030B /* GitHubFeedbackReporter.swift */; };
 		861B14DF385E52CF08DBDF05 /* SpielView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EB8B5FD01E4EFB85C86CAC7 /* SpielView.swift */; };
 		91D7C2111C71DF85DD62B814 /* VideosView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BB52109B572A5A211D74424 /* VideosView.swift */; };
@@ -36,6 +43,7 @@
 		94224886E7F336C8AF5B5BC2 /* FeedbackAccessMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47BDC2254466CC08A94FBD7B /* FeedbackAccessMenu.swift */; };
 		960A296CC14F36DCD150D4CD /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = F789B0BD8AF51F0D9668266A /* Models.swift */; };
 		974A9130E7B5CB575B7D7F8F /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71DA2D5AC3397BD46C30D3BA /* AppModel.swift */; };
+		9B9FF8BEAF57AAE779CD590D /* ErrorTagClassifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 190508F1D0B213A969F1A044 /* ErrorTagClassifier.swift */; };
 		A0E12D65628F053E822F58BC /* KidKeypad.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C03266D6E9E8678535728AD /* KidKeypad.swift */; };
 		A47D378D3E8641D93F92124D /* MatheprobeTrainerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D3F212EFFA07065138D95C8 /* MatheprobeTrainerApp.swift */; };
 		AE24778327B06644CE853039 /* FeedbackModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AFFABAC69D0765691706B6D /* FeedbackModels.swift */; };
@@ -56,6 +64,7 @@
 		EEDD70C5B29DDAA55B5F3E91 /* plaettchen.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 684C51CE980CCC67425D8E27 /* plaettchen.mp4 */; };
 		F3A15A7A43FA6B3E47E814A9 /* stellentafel.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = C2FDDD701A1CF0C1113D7ED5 /* stellentafel.mp4 */; };
 		FA338398B1B7CCF424500980 /* NumberToWords.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDB118389C524634101496CB /* NumberToWords.swift */; };
+		FAB29E57BD34B4B7DE5358A6 /* AdaptiveQuestionEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 316098E49943E8F8FC0CA8C2 /* AdaptiveQuestionEngine.swift */; };
 		FD8343E5F68D994A9CAD61EA /* zahl_zerlegen.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 15470BD8D475548C77642910 /* zahl_zerlegen.mp4 */; };
 /* End PBXBuildFile section */
 
@@ -70,14 +79,20 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		00929DE6488FFDBB3DC60497 /* AdaptiveTopicSelectorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdaptiveTopicSelectorTests.swift; sourceTree = "<group>"; };
 		0286394AAECBE1B3C6979DFB /* Badges.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Badges.swift; sourceTree = "<group>"; };
+		0301F8C4351195E6D4EC65AF /* AdaptiveSkillStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdaptiveSkillStore.swift; sourceTree = "<group>"; };
 		087D868E04C146E2C9962B89 /* sachaufgaben.mp4 */ = {isa = PBXFileReference; path = sachaufgaben.mp4; sourceTree = "<group>"; };
 		0C03266D6E9E8678535728AD /* KidKeypad.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KidKeypad.swift; sourceTree = "<group>"; };
 		15470BD8D475548C77642910 /* zahl_zerlegen.mp4 */ = {isa = PBXFileReference; path = zahl_zerlegen.mp4; sourceTree = "<group>"; };
+		190508F1D0B213A969F1A044 /* ErrorTagClassifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ErrorTagClassifier.swift; sourceTree = "<group>"; };
 		19D93B56621B0E1CFE24412F /* ProfilePickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfilePickerView.swift; sourceTree = "<group>"; };
 		1EA5EC6A98ECBF1E25A53C2F /* MathRunnerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MathRunnerView.swift; sourceTree = "<group>"; };
 		22681FA9E00E4F08E0AF3C13 /* FeedbackSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackSheet.swift; sourceTree = "<group>"; };
+		2BAFB1CCBE4C7B4DE93F2AEE /* PlaettchenCountBoardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaettchenCountBoardTests.swift; sourceTree = "<group>"; };
 		2D5994F9C76D9BCBC64AC762 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		2EB3C67D1BB4BD2329DADE83 /* PlaettchenCountBoard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaettchenCountBoard.swift; sourceTree = "<group>"; };
+		316098E49943E8F8FC0CA8C2 /* AdaptiveQuestionEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdaptiveQuestionEngine.swift; sourceTree = "<group>"; };
 		31EF07C3B6EB3121E8C9B9E2 /* MathRunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MathRunnerTests.swift; sourceTree = "<group>"; };
 		33BC001A3F7F02B683894AF8 /* MathRunnerQuestionGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MathRunnerQuestionGenerator.swift; sourceTree = "<group>"; };
 		359BFD2DBED79BE56316E9A6 /* MatheprobeTrainerTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MatheprobeTrainerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -99,9 +114,11 @@
 		71DA2D5AC3397BD46C30D3BA /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		7EB8B5FD01E4EFB85C86CAC7 /* SpielView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpielView.swift; sourceTree = "<group>"; };
 		8297BD4C1E2068E356C91015 /* MathTowerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MathTowerView.swift; sourceTree = "<group>"; };
+		867B23DC400E2CA934ECECCD /* AdaptiveQuestionEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdaptiveQuestionEngineTests.swift; sourceTree = "<group>"; };
 		9505E1CFBB4AAD057E8416DE /* ParentGateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParentGateView.swift; sourceTree = "<group>"; };
 		96CD969264C160AD7670A4E6 /* TrainingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingView.swift; sourceTree = "<group>"; };
 		9A08AFF24D0F3F6DEF2F6C78 /* ProfileEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileEditorView.swift; sourceTree = "<group>"; };
+		9A303E1C17E5E007A5864285 /* ErrorTagClassifierTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ErrorTagClassifierTests.swift; sourceTree = "<group>"; };
 		9BB52109B572A5A211D74424 /* VideosView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideosView.swift; sourceTree = "<group>"; };
 		AA5E2C0E3118CB84069DC19E /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		ADF1E1C14A0768F364841A22 /* FeedbackCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackCapture.swift; sourceTree = "<group>"; };
@@ -109,6 +126,7 @@
 		C2814637317A84F2BA05963F /* ProgressDashboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressDashboard.swift; sourceTree = "<group>"; };
 		C29D81FE0ADC79F15A4D6C73 /* zahlenstrahl.mp4 */ = {isa = PBXFileReference; path = zahlenstrahl.mp4; sourceTree = "<group>"; };
 		C2FDDD701A1CF0C1113D7ED5 /* stellentafel.mp4 */ = {isa = PBXFileReference; path = stellentafel.mp4; sourceTree = "<group>"; };
+		C9EEAC0C65F5134B99820479 /* AdaptiveTopicSelector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdaptiveTopicSelector.swift; sourceTree = "<group>"; };
 		D22B1CF59E1F3BC74ECC3199 /* MathCraft */ = {isa = PBXFileReference; lastKnownFileType = folder; path = MathCraft; sourceTree = SOURCE_ROOT; };
 		E020DF3EE9736561774E254D /* ProgressStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressStore.swift; sourceTree = "<group>"; };
 		E4224E0ECBF21A9403E489B2 /* TowerSaveStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TowerSaveStore.swift; sourceTree = "<group>"; };
@@ -137,11 +155,15 @@
 		1CBA59BD72A26E1FBEC28A2A /* MatheprobeTrainer */ = {
 			isa = PBXGroup;
 			children = (
+				316098E49943E8F8FC0CA8C2 /* AdaptiveQuestionEngine.swift */,
+				0301F8C4351195E6D4EC65AF /* AdaptiveSkillStore.swift */,
+				C9EEAC0C65F5134B99820479 /* AdaptiveTopicSelector.swift */,
 				F603DCAAD201AE7CD4C95766 /* AnswerChecker.swift */,
 				71DA2D5AC3397BD46C30D3BA /* AppModel.swift */,
 				0286394AAECBE1B3C6979DFB /* Badges.swift */,
 				68FB0416CAAB12843CA88D6D /* Confetti.swift */,
 				FDF0E96DC77F7743EA8E6632 /* CraftWorldStore.swift */,
+				190508F1D0B213A969F1A044 /* ErrorTagClassifier.swift */,
 				47BDC2254466CC08A94FBD7B /* FeedbackAccessMenu.swift */,
 				ADF1E1C14A0768F364841A22 /* FeedbackCapture.swift */,
 				3AFFABAC69D0765691706B6D /* FeedbackModels.swift */,
@@ -158,6 +180,7 @@
 				EDB118389C524634101496CB /* NumberToWords.swift */,
 				9505E1CFBB4AAD057E8416DE /* ParentGateView.swift */,
 				684C51CE980CCC67425D8E27 /* plaettchen.mp4 */,
+				2EB3C67D1BB4BD2329DADE83 /* PlaettchenCountBoard.swift */,
 				EB552A2DE81EF98B9BD67C62 /* PracticeView.swift */,
 				9A08AFF24D0F3F6DEF2F6C78 /* ProfileEditorView.swift */,
 				19D93B56621B0E1CFE24412F /* ProfilePickerView.swift */,
@@ -199,9 +222,13 @@
 		8BF8E07F61B6B095726449A0 /* MatheprobeTrainerTests */ = {
 			isa = PBXGroup;
 			children = (
+				867B23DC400E2CA934ECECCD /* AdaptiveQuestionEngineTests.swift */,
+				00929DE6488FFDBB3DC60497 /* AdaptiveTopicSelectorTests.swift */,
+				9A303E1C17E5E007A5864285 /* ErrorTagClassifierTests.swift */,
 				6A7083245DCD409D5004526C /* FeedbackReporterTests.swift */,
 				31EF07C3B6EB3121E8C9B9E2 /* MathRunnerTests.swift */,
 				F8C2F5F69C4C194FCF12DF89 /* MathTowerTests.swift */,
+				2BAFB1CCBE4C7B4DE93F2AEE /* PlaettchenCountBoardTests.swift */,
 				6DC2F37905446F3DA5115BA6 /* RechenstrichTests.swift */,
 			);
 			path = MatheprobeTrainerTests;
@@ -310,11 +337,15 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FAB29E57BD34B4B7DE5358A6 /* AdaptiveQuestionEngine.swift in Sources */,
+				684BE4845268BDE691A6FDA1 /* AdaptiveSkillStore.swift in Sources */,
+				27CDA960905F112DF5A045DA /* AdaptiveTopicSelector.swift in Sources */,
 				0B883697B909946274397F44 /* AnswerChecker.swift in Sources */,
 				974A9130E7B5CB575B7D7F8F /* AppModel.swift in Sources */,
 				C7A7AC1B089961B8BC7A7724 /* Badges.swift in Sources */,
 				E8B8F422ACF5711BAB792A11 /* Confetti.swift in Sources */,
 				0FC48BC630A7089AC78C70FC /* CraftWorldStore.swift in Sources */,
+				9B9FF8BEAF57AAE779CD590D /* ErrorTagClassifier.swift in Sources */,
 				94224886E7F336C8AF5B5BC2 /* FeedbackAccessMenu.swift in Sources */,
 				3A642224F553252E773AAFBD /* FeedbackCapture.swift in Sources */,
 				AE24778327B06644CE853039 /* FeedbackModels.swift in Sources */,
@@ -330,6 +361,7 @@
 				960A296CC14F36DCD150D4CD /* Models.swift in Sources */,
 				FA338398B1B7CCF424500980 /* NumberToWords.swift in Sources */,
 				D49E54FF26E08F18E8559607 /* ParentGateView.swift in Sources */,
+				802BE0BA059A9B7D2FE3E12B /* PlaettchenCountBoard.swift in Sources */,
 				B432CA69A9012618A90380A8 /* PracticeView.swift in Sources */,
 				40FED0483B9129B834A34ABE /* ProfileEditorView.swift in Sources */,
 				1FA7D084B267231C9FA86CAF /* ProfilePickerView.swift in Sources */,
@@ -353,9 +385,13 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				42A63AE04D3AEC9C73DF982D /* AdaptiveQuestionEngineTests.swift in Sources */,
+				0C6E387194CC5BEA0A35ADA5 /* AdaptiveTopicSelectorTests.swift in Sources */,
+				5DC1CF06FF23F64D243AE871 /* ErrorTagClassifierTests.swift in Sources */,
 				75A3A05B1FA803DA67D9ED18 /* FeedbackReporterTests.swift in Sources */,
 				ECB1C79B9D92ACFCB657C14F /* MathRunnerTests.swift in Sources */,
 				4456CBB1799C1D1FA425BE07 /* MathTowerTests.swift in Sources */,
+				77E062A6FAD5B55B25BA2562 /* PlaettchenCountBoardTests.swift in Sources */,
 				5658C07F8A6AF570DD4EC0C6 /* RechenstrichTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
